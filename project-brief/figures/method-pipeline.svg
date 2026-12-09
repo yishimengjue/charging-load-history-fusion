@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="774" viewBox="0 0 1500 774" role="img" aria-labelledby="diagram-title diagram-description">
+<title id="diagram-title">充电负荷与价格融合预测：五阶段流程</title>
+<desc id="diagram-description">从左至右为数据输入、时间对齐、信息表示、融合预测、负荷输出。负荷、报价与运行条件经过对齐，形成三路表示，汇入融合模块后输出未来24小时功率。底部为各阶段产物。</desc>
+<style>
+text{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;fill:#243d53}
+.stage{fill:#eef4fb}.stage-output{fill:#e8f5ef}
+.stage-title{font-size:23px;font-weight:700;fill:#265f92}.stage-title.output{fill:#167a62}
+.node{fill:#f1f6fc;stroke:#aac4e0;stroke-width:1.6}
+.output-node{fill:#e9f6f0;stroke:#7ebfa9;stroke-width:1.7}
+.node-title{font-size:22px;font-weight:700}.node-copy{font-size:18px;fill:#5d7489}
+.output-title{font-size:23px;font-weight:700;fill:#12775f}.output-big{font-size:60px;font-weight:750;fill:#167a62}
+.group{fill:none;stroke:#b2c8e1;stroke-width:1.5;stroke-dasharray:7 6}
+.predict-edge{fill:none;stroke:#3a729f;stroke-width:2;stroke-linejoin:round}
+.output-edge{fill:none;stroke:#1d8368;stroke-width:2;stroke-linejoin:round}
+.lane-label{font-size:18px;font-weight:700;fill:#386d9a}
+.product-label{font-size:17px;fill:#6c8298}.product-title{font-size:20px;font-weight:700;fill:#285b86}
+.product-copy{font-size:18px;fill:#5e758a}.product-title.output{fill:#167a62}
+</style>
+<defs>
+<marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#3a729f"/></marker>
+<marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#1d8368"/></marker>
+</defs>
+<rect width="1500" height="774" fill="#fff"/>
+<rect class="stage" x="16" y="18" width="268" height="54" rx="7"/><text class="stage-title" x="34" y="53">01 数据输入</text>
+<rect class="stage" x="316" y="18" width="268" height="54" rx="7"/><text class="stage-title" x="334" y="53">02 时间对齐</text>
+<rect class="stage" x="616" y="18" width="268" height="54" rx="7"/><text class="stage-title" x="634" y="53">03 信息表示</text>
+<rect class="stage" x="916" y="18" width="268" height="54" rx="7"/><text class="stage-title" x="934" y="53">04 融合预测</text>
+<rect class="stage-output" x="1216" y="18" width="268" height="54" rx="7"/><text class="stage-title output" x="1234" y="53">05 负荷输出</text>
+<text class="lane-label" x="18" y="105">预测流程</text>
+<rect class="group" x="20" y="116" width="260" height="456" rx="10"/>
+<rect class="group" x="616" y="116" width="268" height="456" rx="10"/>
+<path class="predict-edge" d="M266 184 H298 M266 338 H298 M266 492 H298 M298 184 V492"/>
+<circle cx="298" cy="240" r="3.5" fill="#3a729f"/>
+<path class="predict-edge" marker-end="url(#arrow-blue)" d="M298 240 H334"/>
+<path class="predict-edge" marker-end="url(#arrow-blue)" d="M450 306 V392"/>
+<path class="predict-edge" d="M566 474 H598 M598 187 V495"/>
+<path class="predict-edge" marker-end="url(#arrow-blue)" d="M598 187 H634"/>
+<path class="predict-edge" marker-end="url(#arrow-blue)" d="M598 341 H634"/>
+<path class="predict-edge" marker-end="url(#arrow-blue)" d="M598 495 H634"/>
+<path class="predict-edge" d="M866 187 H900 M866 341 H900 M866 495 H900 M900 187 V495"/>
+<circle cx="900" cy="292" r="3.5" fill="#3a729f"/>
+<path class="predict-edge" marker-end="url(#arrow-blue)" d="M900 292 H934"/>
+<path class="predict-edge" marker-end="url(#arrow-blue)" d="M1050 359 V440"/>
+<path class="output-edge" marker-end="url(#arrow-green)" d="M1166 503 H1200 V392 H1234"/>
+<g><rect class="node" x="34" y="132" width="232" height="104" rx="7"/><text class="node-title" x="150" y="167" text-anchor="middle">分时负荷记录</text><text class="node-copy" x="150" y="198" text-anchor="middle">电量或平均功率</text>
+<text class="node-copy" x="150" y="223" text-anchor="middle">真实零值与缺测标记</text></g><g><rect class="node" x="34" y="286" width="232" height="104" rx="7"/><text class="node-title" x="150" y="321" text-anchor="middle">用户报价记录</text><text class="node-copy" x="150" y="352" text-anchor="middle">电费单价、服务费</text>
+<text class="node-copy" x="150" y="377" text-anchor="middle">优惠与公布／生效时间</text></g><g><rect class="node" x="34" y="440" width="232" height="104" rx="7"/><text class="node-title" x="150" y="475" text-anchor="middle">运行条件</text><text class="node-copy" x="150" y="506" text-anchor="middle">天气预报、日历</text>
+<text class="node-copy" x="150" y="531" text-anchor="middle">设备可用容量</text></g><g><rect class="node" x="334" y="174" width="232" height="132" rx="7"/><text class="node-title" x="450" y="209" text-anchor="middle">关联站点与时间</text><text class="node-copy" x="450" y="240" text-anchor="middle">统一计量与时间口径</text>
+<text class="node-copy" x="450" y="265" text-anchor="middle">预测只用0点已知信息</text>
+<text class="node-copy" x="450" y="290" text-anchor="middle">保留缺测标记</text></g><g><rect class="node" x="334" y="392" width="232" height="164" rx="7"/><text class="node-title" x="450" y="427" text-anchor="middle">构建预测记录</text><text class="node-copy" x="450" y="458" text-anchor="middle">近期连续168小时</text>
+<text class="node-copy" x="450" y="483" text-anchor="middle">18条同小时历史</text>
+<text class="node-copy" x="450" y="508" text-anchor="middle">历史与目标时段报价</text>
+<text class="node-copy" x="450" y="533" text-anchor="middle">对应天气与设备条件</text></g><g><rect class="node" x="634" y="132" width="232" height="110" rx="7"/><text class="node-title" x="750" y="167" text-anchor="middle">近期变化表示</text><text class="node-copy" x="750" y="198" text-anchor="middle">TimeXer编码168小时</text>
+<text class="node-copy" x="750" y="223" text-anchor="middle">保留连续变化顺序</text></g><g><rect class="node" x="634" y="286" width="232" height="110" rx="7"/><text class="node-title" x="750" y="321" text-anchor="middle">同小时历史配对</text><text class="node-copy" x="750" y="352" text-anchor="middle">近7天7条＋更早周11条</text>
+<text class="node-copy" x="750" y="377" text-anchor="middle">每条负荷附当时报价</text></g><g><rect class="node" x="634" y="440" width="232" height="110" rx="7"/><text class="node-title" x="750" y="475" text-anchor="middle">价格与时间表示</text><text class="node-copy" x="750" y="506" text-anchor="middle">18点1.30；20点1.00</text>
+<text class="node-copy" x="750" y="531" text-anchor="middle">相对价差与调价时间</text></g><g><rect class="node" x="934" y="225" width="232" height="134" rx="7"/><text class="node-title" x="1050" y="260" text-anchor="middle">融合三路信息</text><text class="node-copy" x="1050" y="291" text-anchor="middle">近期＋历史配对＋价格</text>
+<text class="node-copy" x="1050" y="316" text-anchor="middle">结合天气、日历</text>
+<text class="node-copy" x="1050" y="341" text-anchor="middle">与设备可用容量</text></g><g><rect class="node" x="934" y="440" width="232" height="126" rx="7"/><text class="node-title" x="1050" y="475" text-anchor="middle">计算预测功率</text><text class="node-copy" x="1050" y="506" text-anchor="middle">基础预测＋条件修正</text>
+<text class="node-copy" x="1050" y="531" text-anchor="middle">恢复功率量纲</text>
+<text class="node-copy" x="1050" y="556" text-anchor="middle">输出非负预测值</text></g><g><rect class="output-node" x="1234" y="286" width="232" height="212" rx="7"/>
+<text class="output-title" x="1350" y="325" text-anchor="middle">未来24小时负荷</text>
+<text class="output-big" x="1350" y="390" text-anchor="middle">24</text>
+<text class="node-copy" x="1350" y="420" text-anchor="middle">个逐小时功率值</text>
+<text class="node-copy" x="1350" y="455" text-anchor="middle">按时刻形成负荷曲线</text>
+<text class="node-copy" x="1350" y="481" text-anchor="middle">一次起报，共同输出</text></g>
+<text class="product-label" x="22" y="624">阶段产物</text><rect class="node" x="16" y="642" width="268" height="116" rx="7"/><text class="product-title" x="150" y="678" text-anchor="middle">原始记录</text><text class="product-copy" x="150" y="711" text-anchor="middle">负荷表、报价表</text>
+<text class="product-copy" x="150" y="737" text-anchor="middle">与运行条件</text>
+<text class="product-label" x="322" y="624">阶段产物</text><rect class="node" x="316" y="642" width="268" height="116" rx="7"/><text class="product-title" x="450" y="678" text-anchor="middle">对齐记录</text><text class="product-copy" x="450" y="711" text-anchor="middle">按站点、目标时刻</text>
+<text class="product-copy" x="450" y="737" text-anchor="middle">与价格版本组织</text>
+<text class="product-label" x="622" y="624">阶段产物</text><rect class="node" x="616" y="642" width="268" height="116" rx="7"/><text class="product-title" x="750" y="678" text-anchor="middle">模型输入</text><text class="product-copy" x="750" y="711" text-anchor="middle">近期表示、配对、价差</text>
+<text class="product-copy" x="750" y="737" text-anchor="middle">及运行条件</text>
+<text class="product-label" x="922" y="624">阶段产物</text><rect class="node" x="916" y="642" width="268" height="116" rx="7"/><text class="product-title" x="1050" y="678" text-anchor="middle">逐时预测功率</text><text class="product-copy" x="1050" y="711" text-anchor="middle">基础预测＋条件修正</text>
+<text class="product-copy" x="1050" y="737" text-anchor="middle">按计量序列输出</text>
+<text class="product-label" x="1222" y="624">阶段产物</text><rect class="output-node" x="1216" y="642" width="268" height="116" rx="7"/><text class="product-title output" x="1350" y="678" text-anchor="middle">交付内容</text><text class="product-copy" x="1350" y="711" text-anchor="middle">24小时负荷预测表</text>
+<text class="product-copy" x="1350" y="737" text-anchor="middle">逐小时负荷曲线</text>
+</svg>
