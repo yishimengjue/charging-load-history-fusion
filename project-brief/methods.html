@@ -2,19 +2,16 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>方案与方法 · 充电负荷预测</title><link rel="stylesheet" href="styles.css"></head><body>
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>充电负荷预测<small>研究方案与数据说明</small></span></a><nav class="main-nav" aria-label="主导航"><a href="index.html"><span>01</span> 解决对象</a><a href="methods.html" aria-current="page"><span>02</span> 方案与方法</a><a href="data.html"><span>03</span> 数据需求</a></nav><span class="header-meta">2026.12.10</span></div></header><main id="main">
-<header class="hero"><p class="eyebrow">02 / 方案与方法</p><h1>先比较预测器，再检验历史和价格信息</h1><p class="lead">同一批日期、相同输入范围比较方法。历史负荷已有公开实验结果，价格部分展示研究设计。</p></header>
-<section class="board" id="models"><div class="board-heading"><h2>并列方法与用途</h2></div><div class="method-grid">
-<article><h3>TimeXer 神经网络</h3><p><strong>学习变化顺序</strong>：最近168小时负荷按时间编码，同小时历史逐目标融合，输出24个小时预测值。</p><p class="method-status">已有：历史融合实验</p></article>
-<article><h3>LightGBM 统计树</h3><p><strong>学习特征之间的关系</strong>：使用滞后负荷、同小时统计、日历及报价，作为精度和计算成本对照。</p><p class="method-status">已有：统计特征预测基线</p></article>
-<article><h3>TFT / Chronos-2</h3><p><strong>接入已公布的未来价格</strong>：区分历史观测与未来已知信息，对照TimeXer的价格融合设计。</p><p class="method-status">本轮方案：未来价格输入对照</p></article>
-<article><h3>事件研究与双重差分</h3><p><strong>分析调价后的行为变化</strong>：比较调价站与可比站的订单、电量和时段变化，加入天气与设备状态。</p><p class="method-status">本轮方案：用户响应分析</p></article>
-</div></section>
-<section class="board" id="results"><div class="board-heading"><h2>已有成果：历史信息怎样减少误差</h2><span class="badge">公开数据 OP</span></div>
-<div class="result-exhibit"><img src="../figures/mae-op-winter.svg" width="440" height="332" alt="OP一至三月：仅近期MAE为4.938161，加入近7天同小时为4.633271，再加入远期为4.565178千瓦"><div><h3>同小时历史降低预测误差</h3><p>MAE从<strong>4.9382降至4.5652 kW</strong>。</p><p>重组近7天记录：<strong>下降6.17%</strong>。</p><p>加入更早周记录后：<strong>共下降7.55%</strong>。</p></div></div>
-<p class="board-note">2022年1—3月，18,469个观测目标，3个训练种子的MAE均值。同一神经结构的输入比较；目标为小时边界功率快照。</p></section>
+<header class="hero"><p class="eyebrow">02 / 方案与方法</p><h1>历史预测与价格研究</h1><p class="lead">历史方法与已有成果并列展示，价格方法与验证目标对应展示。</p></header>
+<section class="board" id="models"><div class="board-heading"><h2>历史负荷预测：方法与成果</h2><span class="badge">已有公开数据结果</span></div>
+<div class="method-evidence"><div class="method-explanation">
+<article><h3>TimeXer 神经网络</h3><p><strong>输入：</strong>近期168小时序列，近7天及前2—12周同小时记录。</p><p><strong>方法：</strong>近期序列按顺序编码，逐预测小时融合历史记录，输出未来24小时负荷。</p><p><strong>结果：</strong>OP同期MAE为<strong>4.5652 kW</strong>。</p></article>
+<article><h3>LightGBM 统计树</h3><p><strong>方法：</strong>学习滞后负荷、历史统计和日历之间的关系，作为精度与计算成本对照。</p><p><strong>结果：</strong>OP同期MAE为<strong>4.7765 kW</strong>。两类预测器输入不同，输入贡献由右侧同结构对照衡量。</p></article>
+</div><figure class="history-evidence" id="results"><img src="../figures/mae-op-winter.svg" width="440" height="332" alt="OP一至三月：仅近期MAE为4.938161，加入近7天同小时为4.633271，再加入远期为4.565178千瓦"><figcaption>同结构输入对照：MAE由<strong>4.9382降至4.5652 kW</strong>。重组近7天记录下降<strong>6.17%</strong>，加入更早周记录后共下降<strong>7.55%</strong>。</figcaption></figure></div>
+<p class="board-note">OP 2022年1—3月，18,469个观测目标，三种子MAE均值；目标为小时边界功率快照。</p></section>
 <section class="board" id="price"><div class="board-heading"><h2>价格研究：信息、行为与定价依据</h2><span class="badge planned">研究方案</span></div><div class="method-grid">
-<article><h3>价格如何进入预测</h3><p>输入<strong>目标时段报价、相邻时段价差、距调价时间</strong>；历史负荷附上当时报价。对照直接拼接与价格条件修正。</p><p><strong>比较：</strong>无价格、有价格、有价格且按目标时段对齐。</p></article>
-<article><h3>价格如何影响用户</h3><p>通过<strong>调价事件研究、双重差分</strong>估计变化。资料齐备时以混合Logit分析用户选择哪个站、哪个时段。</p><p><strong>区分：</strong>订单增加、电量增加、推迟充电、换站充电。</p></article>
+<article><h3>价格条件预测</h3><p><strong>TimeXer加入价格编码</strong>：目标时段报价、相邻时段价差、距调价时间；历史负荷配对当时报价。比较拼接与条件修正，以TFT / TiDE、Chronos-2为协变量对照。</p><p><strong>验证目标：</strong>量化价格带来的MAE变化及调价期收益。</p></article>
+<article><h3>事件研究与用户选择</h3><p><strong>事件研究、双重差分</strong>比较调价站与未调价可比站。<strong>混合Logit</strong>结合价格、距离及容量分析站点和时段选择。</p><p><strong>验证目标：</strong>区分需求增加、推迟充电、换站充电，估计响应幅度。</p></article>
 <article><h3>形成定价依据</h3><p>将有数据支持的价格响应用于<strong>候选价表情景比较</strong>，查看负荷、收入与高峰变化。评估利润时加入购电成本。</p><p><strong>验证：</strong>先离线比较，再经企业批准开展受控价格试验。</p></article>
 <article><h3>判断方法是否有用</h3><p>固定历史模型，单独增减价格信息；按月份、站点和调价期评价<strong>MAE与高峰低估</strong>。</p><p><strong>响应验证：</strong>检查调价前趋势与对照支持，预测重要性不作为调价效应。</p></article>
 </div></section>

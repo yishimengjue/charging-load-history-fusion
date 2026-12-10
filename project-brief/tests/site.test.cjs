@@ -32,6 +32,12 @@ test('brief hides literature labels and reuses the original result figure', () =
   assert.ok(read('methods.html').includes('../figures/mae-op-winter.svg'));
 });
 
+test('history methods and measured results share one section', () => {
+  const section = read('methods.html').match(/<section[^>]+id="models"[\s\S]*?<\/section>/)[0];
+  for (const text of ['TimeXer', 'LightGBM', 'mae-op-winter.svg', '4.7765', '7.55%']) assert.ok(section.includes(text), text);
+  assert.ok(section.includes('id="results"'));
+});
+
 test('local links and assets resolve, including cross-page anchors', () => {
   for (const page of pages) {
     const html = read(page);
