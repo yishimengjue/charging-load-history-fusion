@@ -45,7 +45,7 @@ test('local links and assets resolve, including cross-page anchors', () => {
       const href = match[1];
       if (/^(https?:|mailto:|data:)/.test(href)) continue;
       const [file, fragment] = href.split('#');
-      const target = file || page;
+      const target = (file || page).split('?')[0];
       assert.ok(existsSync(path.join(root, target)), page + ': missing ' + target);
       if (fragment) {
         assert.ok(read(target).includes('id="' + fragment + '"'), page + ': missing anchor ' + href);
