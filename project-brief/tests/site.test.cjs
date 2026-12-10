@@ -7,9 +7,22 @@ const root = path.resolve(__dirname, '..');
 const pages = ['index.html', 'methods.html', 'data.html'];
 const read = name => new TextDecoder('utf-8', { fatal: true }).decode(readFileSync(path.join(root, name)));
 
+test('brief has two research dimensions and introduces methods before evidence', () => {
+  const home = read('index.html');
+  assert.equal((home.match(/class="research-track"/g) || []).length, 2);
+  assert.ok(home.includes('历史负荷预测'));
+  assert.ok(home.includes('价格信息研究'));
+  const methods = read('methods.html');
+  for (const term of ['TimeXer', 'LightGBM', 'TFT', '双重差分', '4.9382', '4.5652']) assert.ok(methods.includes(term), term);
+  assert.ok(methods.indexOf('id="models"') < methods.indexOf('id="results"'));
+  assert.ok(!methods.includes('method-pipeline.svg'));
+  assert.ok(read('data.html').includes('15分钟'));
+});
+
 test('public files contain no client branding, local machine paths or credentials', () => {
   const files = [...pages, 'styles.css', 'sources.md', 'figures/method-pipeline.svg'];
   for (const file of files) {
+    assert.doesNotMatch(read(file), /37,603|37603|1,051,652|1051652|16个终端|16终端/, file + ': enterprise aggregate is local only');
     assert.doesNotMatch(read(file), /中石化|中石油|sinopec|\/Users\/|\/var\/folders\/|gh[oprs]_[A-Za-z0-9]+/i, file + ': private publication content');
   }
 });

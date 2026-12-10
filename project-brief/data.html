@@ -1,101 +1,16 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light">
-<meta name="description" content="充电负荷预测的数据清单：所需时间跨度、采样频率、字段、用途与例子。">
-<title>数据需求 · 充电负荷预测</title><link rel="stylesheet" href="styles.css">
-</head>
-<body>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>数据需求 · 充电负荷预测</title><link rel="stylesheet" href="styles.css"></head><body>
 <a class="skip" href="#main">跳到正文</a>
-<header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>充电负荷预测<small>研究方案与数据说明</small></span></a><nav class="main-nav" aria-label="主导航"><a href="index.html"><span>01</span> 解决对象</a><a href="methods.html"><span>02</span> 方案与方法</a><a href="data.html" aria-current="page"><span>03</span> 数据需求</a></nav><span class="header-meta">2026.12.09</span></div></header>
-<main id="main">
-<header class="hero"><p class="eyebrow">03 / 数据需求</p><h1>需要提供的数据</h1><p class="lead">列明时间跨度、具体字段和用途，便于按表准备。</p></header>
-
-<div class="request-brief"><p><strong>建议范围：2至3个代表性站点，连续12个月以上。</strong></p><p>负荷优先提供<strong>15分钟或更细的原生数据</strong>，覆盖不同季节。可先提供1至3个月样例核对字段，再补齐历史。</p></div>
-
-<section class="board" aria-labelledby="data-title">
-<div class="board-heading"><h2 id="data-title">数据清单与使用示例</h2><span class="badge">字段名可沿用企业现有名称</span></div>
-<table class="needs-table request-table">
-<thead><tr><th scope="col">数据</th><th scope="col">跨度与频率</th><th scope="col">需要的字段</th><th scope="col">用途与例子</th></tr></thead>
-<tbody>
-<tr class="base-row">
-<th scope="row"><span class="data-code">基础</span>充电负荷</th>
-<td data-label="跨度与频率"><strong>连续12个月以上</strong><br>15分钟或更细；保留原始采样频率。</td>
-<td data-label="需要的字段"><strong>站点ID、计量点／设备ID、区间起止时间、电量或平均功率</strong>；单位、缺失／离线标记、首次入库时间。</td>
-<td data-label="用途与例子">构造历史输入和真实预测目标。<p class="field-example"><b>例</b>18:00—18:15电量为20 kWh，对应这15分钟平均功率<strong>80 kW</strong>。</p></td>
-</tr>
-<tr>
-<th scope="row"><span class="data-code">基础</span>站点、设备与运行状态</th>
-<td data-label="跨度与频率"><strong>当前信息＋同期变更记录</strong><br>停运、扩容、限功等按事件记录。</td>
-<td data-label="需要的字段"><strong>站点ID、设备ID、城市／区县、站型、计量范围、枪数、额定功率</strong>；可用枪数、可用容量、状态、限功值、生效时间、通知／接收时间。</td>
-<td data-label="用途与例子">说明负荷由哪些设备计量、当时能提供多少功率。<p class="field-example"><b>例</b>8把枪中2把计划停运，预测时使用<strong>6把可用枪</strong>的信息。</p></td>
-</tr>
-<tr>
-<th scope="row"><span class="data-code">新增信息</span>用户报价与优惠</th>
-<td data-label="跨度与频率"><strong>与负荷同期的全部价表版本</strong><br>保留分时价格及调价前后记录。</td>
-<td data-label="需要的字段"><strong>站点／设备ID、电费、服务费、优惠、适用用户或设备</strong>；价表版本、公布时间、生效起止时间、分时时段、计费规则。若分析调价效应，另提供<strong>调价原因、同期活动及可比站点</strong>。</td>
-<td data-label="用途与例子">将历史负荷与当时报价配对，加入起报前已公布的目标时段报价。<p class="field-example"><b>例</b>预测18点时，输入<strong>18点适用的价格</strong>，而不是订单结束后的平均实付价。</p></td>
-</tr>
-<tr>
-<th scope="row"><span class="data-code">行为分析需要</span>历史充电会话</th>
-<td data-label="跨度与频率"><strong>与负荷、报价同期</strong><br>一条记录对应一次会话。</td>
-<td data-label="需要的字段"><strong>脱敏会话ID、站点／设备ID、连接时间、充电开始与结束时间、总电量、适用价表版本</strong>；记录入库时间。</td>
-<td data-label="用途与例子">观察价格变化对应的充电行为。<p class="field-example"><b>例</b>比较调价前后<strong>充电启动时段、持续时间和单次电量</strong>怎样变化。历史最终值用于分析，不作为当时的实时输入。</p></td>
-</tr>
-<tr>
-<th scope="row"><span class="data-code">新增信息</span>天气、节假日与营业安排</th>
-<td data-label="跨度与频率"><strong>与负荷覆盖同一时期</strong><br>天气按小时，营业与假日按日或时段。</td>
-<td data-label="需要的字段"><strong>站点城市／区县、营业时段、临时闭站和特殊活动日期</strong>。研究侧匹配气温、降水、节假日及带有<strong>发布时间、预报目标时间</strong>的天气预报。</td>
-<td data-label="用途与例子">为同小时负荷补充天气和日期条件。<p class="field-example"><b>例</b>0点预测18点负荷，使用<strong>0点前已发布的18点天气预报</strong>。</p></td>
-</tr>
-<tr>
-<th scope="row"><span class="data-code optional">如已有</span>企业现有预测结果</th>
-<td data-label="跨度与频率"><strong>与实测负荷重合的可用时期</strong><br>保留每次起报的完整结果。</td>
-<td data-label="需要的字段"><strong>站点／计量点ID、起报时间、目标时间、预测值</strong>；单位、时间粒度、模型版本。</td>
-<td data-label="用途与例子">在同一时刻、同一计量范围下比较预测误差。<p class="field-example"><b>例</b>取企业和新模型<strong>0点对18点的预测</strong>，分别与18点实测值比较。</p></td>
-</tr>
-</tbody></table>
-<p class="source-line">表中数值仅用于说明字段和换算，不是企业实测结果。设备状态和未来价格使用起报时已知的版本。</p>
-</section>
-
-
-<section class="board" id="csv-examples" aria-labelledby="csv-title">
-<div class="board-heading"><h2 id="csv-title">CSV交付示例</h2><span class="badge">以下均为虚构样例</span></div>
-<p class="section-intro"><strong>第一行为字段名，第2至4行为三条记录。</strong>每类数据独立一张表，通过站点／设备ID关联；示例时间统一为北京时间（UTC+08:00）。</p>
-<div class="csv-example">
-<h3>负荷表 · load.csv</h3><p class="csv-help">一行对应一个计量点的一个15分钟区间。电量与平均功率可提供其中一项；横向滚动可查看全部字段。</p>
-<div class="csv-scroll" role="region" aria-label="负荷CSV示例，可横向滚动" tabindex="0"><table class="csv-table">
-<thead><tr><th scope="col">站点ID</th><th scope="col">计量点ID</th><th scope="col">区间开始时间</th><th scope="col">区间结束时间</th><th scope="col">电量_kWh</th><th scope="col">平均功率_kW</th><th scope="col">质量标记</th><th scope="col">首次入库时间</th></tr></thead>
-<tbody>
-<tr><td>S001</td><td>M001</td><td>2026-06-01 18:00</td><td>2026-06-01 18:15</td><td>20.00</td><td>80.00</td><td>正常</td><td>2026-06-01 18:16</td></tr>
-<tr><td>S001</td><td>M001</td><td>2026-06-01 18:15</td><td>2026-06-01 18:30</td><td>0.00</td><td>0.00</td><td>正常</td><td>2026-06-01 18:31</td></tr>
-<tr><td>S001</td><td>M001</td><td>2026-06-01 18:30</td><td>2026-06-01 18:45</td><td aria-label="空值"></td><td aria-label="空值"></td><td>缺测</td><td>2026-06-01 18:46</td></tr>
-</tbody></table></div>
-<p class="csv-help">第3行是有记录的零负荷；第4行是缺测标记记录，电量与功率单元格留空。</p>
-</div>
-<details class="csv-detail"><summary>报价表 · prices.csv（字段名＋三条记录）</summary><div class="detail-body"><p>一行对应一个价格版本中的一个生效时段。优惠按每kWh减免金额示例，企业可沿用自身优惠规则字段。</p>
-<div class="csv-scroll" role="region" aria-label="报价CSV示例，可横向滚动" tabindex="0"><table class="csv-table">
-<thead><tr><th scope="col">站点ID</th><th scope="col">价表版本</th><th scope="col">公布时间</th><th scope="col">生效开始时间</th><th scope="col">生效结束时间</th><th scope="col">电费_元每kWh</th><th scope="col">服务费_元每kWh</th><th scope="col">优惠_元每kWh</th><th scope="col">适用范围</th><th scope="col">计费规则</th></tr></thead>
-<tbody>
-<tr><td>S001</td><td>V01</td><td>2026-05-31 12:00</td><td>2026-06-01 00:00</td><td>2026-06-01 17:00</td><td>0.50</td><td>0.40</td><td>0.00</td><td>全站全部用户</td><td>按充电时段计费</td></tr>
-<tr><td>S001</td><td>V01</td><td>2026-05-31 12:00</td><td>2026-06-01 17:00</td><td>2026-06-01 20:00</td><td>0.90</td><td>0.40</td><td>0.00</td><td>全站全部用户</td><td>按充电时段计费</td></tr>
-<tr><td>S001</td><td>V01</td><td>2026-05-31 12:00</td><td>2026-06-01 20:00</td><td>2026-06-02 00:00</td><td>0.60</td><td>0.40</td><td>0.00</td><td>全站全部用户</td><td>按充电时段计费</td></tr>
-</tbody></table></div></div></details>
-<details class="csv-detail"><summary>历史会话表 · sessions.csv（字段名＋三条记录）</summary><div class="detail-body"><p>一行对应一次已结束的充电会话，用于分析启动时刻、持续时间与电量。设备ID与计量点ID的对应关系由设备信息表提供。</p>
-<div class="csv-scroll" role="region" aria-label="会话CSV示例，可横向滚动" tabindex="0"><table class="csv-table">
-<thead><tr><th scope="col">会话ID</th><th scope="col">站点ID</th><th scope="col">设备ID</th><th scope="col">连接时间</th><th scope="col">充电开始时间</th><th scope="col">充电结束时间</th><th scope="col">总电量_kWh</th><th scope="col">价表版本</th><th scope="col">记录入库时间</th></tr></thead>
-<tbody>
-<tr><td>C001</td><td>S001</td><td>E001</td><td>2026-06-01 16:58</td><td>2026-06-01 17:00</td><td>2026-06-01 17:40</td><td>24.00</td><td>V01</td><td>2026-06-01 17:41</td></tr>
-<tr><td>C002</td><td>S001</td><td>E002</td><td>2026-06-01 19:58</td><td>2026-06-01 20:00</td><td>2026-06-01 20:30</td><td>18.00</td><td>V01</td><td>2026-06-01 20:31</td></tr>
-<tr><td>C003</td><td>S001</td><td>E001</td><td>2026-06-01 21:03</td><td>2026-06-01 21:05</td><td>2026-06-01 21:50</td><td>30.00</td><td>V01</td><td>2026-06-01 21:51</td></tr>
-</tbody></table></div></div></details>
-<p class="board-note"><strong>其他表按上方字段清单提供。</strong>CSV使用UTF-8编码；同时注明单位、时区和计量范围。无需姓名、车牌、手机号或支付账户。</p>
-</section>
-
-
-<details><summary>若开展日内1至4小时预测，再补充实时充电会话</summary><div class="detail-body">
-<p><strong>跨度与频率：</strong>与负荷同期，按原始采样或事件频率提供。</p><p><strong>字段：</strong>脱敏会话ID、站点／设备ID、连接时间、记录时间、当前功率、已充电量、已连接时长、事件接收时间。</p><p><strong>用途与例子：</strong>判断哪些充电仍在继续。例如一辆车在起报时已连接30分钟且仍在充电，其当前功率和已充电量可用于接下来1小时的预测。最终电量与离站时间不作为当时已知输入。</p>
-</div></details>
-<nav class="pager" aria-label="翻页"><a href="methods.html">← 方案与方法</a><a href="index.html">返回解决对象 →</a></nav>
-</main><footer class="footer"><span>充电负荷预测 · 项目会议版</span><a href="sources.md">方法与数据说明</a></footer>
-</body></html>
+<header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>充电负荷预测<small>研究方案与数据说明</small></span></a><nav class="main-nav" aria-label="主导航"><a href="index.html"><span>01</span> 解决对象</a><a href="methods.html"><span>02</span> 方案与方法</a><a href="data.html" aria-current="page"><span>03</span> 数据需求</a></nav><span class="header-meta">2026.12.10</span></div></header><main id="main">
+<header class="hero"><p class="eyebrow">03 / 数据需求</p><h1>先补齐充电曲线、报价和可比站点</h1><p class="lead">建议连续24个月，至少争取12个月。先交1—3个月样例核对字段，再补齐历史。</p></header>
+<section class="request-brief"><p><strong>站点范围：</strong>先增加1个可比站开展跨站试点，条件允许扩展至5—10个不同类型站点。</p><p>研究调价响应时，优先同时包含有调价和同期未调价的可比站。站数是申请建议，不是统计充分性的保证。</p></section>
+<section class="board"><div class="board-heading"><h2>必须补充的字段</h2></div>
+<table class="needs-table"><thead><tr><th>数据</th><th>跨度与粒度</th><th>字段与用途</th></tr></thead><tbody>
+<tr class="base-row"><th>充电实测负荷</th><td data-label="跨度与粒度">与订单同期，连续12—24个月<br><strong>15分钟或更细</strong></td><td data-label="字段与用途">站点／计量点ID、区间起止、电量或平均功率、单位、质量标记。<strong>作为真实预测目标</strong>，零值与缺测分开。</td></tr>
+<tr class="base-row"><th>用户报价版本</th><td data-label="跨度与粒度">与负荷同期<br>每次调价、优惠和分时时段</td><td data-label="字段与用途">电费、服务费、优惠规则、适用对象、<strong>公布时间、生效时间、版本</strong>。用于预测与调价分析。</td></tr>
+<tr><th>会话与站点关联</th><td data-label="跨度与粒度">与负荷、价格同期<br>每次充电一条</td><td data-label="字段与用途">脱敏会话ID、站／桩／枪ID、起止、电量、费用分项、适用价表版本。连接负荷与用户行为。</td></tr>
+<tr><th>运行状态与事件</th><td data-label="跨度与粒度">同期事件记录</td><td data-label="字段与用途">设备映射、可用容量、故障／停运／限功时间、调价原因、同期活动。区分价格与其他变化。</td></tr>
+<tr><th>可比站点同类数据</th><td data-label="跨度与粒度">时间重合<br>口径一致</td><td data-label="字段与用途">站点类型、地区及上述负荷、报价、会话、状态。检验跨站效果并建立调价对照。</td></tr>
+</tbody></table></section>
+<p class="scope-note">天气和日历可由研究侧匹配。只有开展利润评价时才补充购电价、需量费等成本；跨站用户选择分析再申请稳定匿名用户ID及可选站点信息。无需姓名、手机号、车牌。</p>
+<nav class="pager" aria-label="翻页"><a href="methods.html">上一页：方案与方法</a><a href="index.html">返回解决对象</a></nav></main><footer class="footer"><span>充电负荷预测研究</span><a href="sources.md">方法与文献依据</a></footer></body></html>

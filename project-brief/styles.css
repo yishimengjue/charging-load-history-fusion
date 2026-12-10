@@ -2,6 +2,11 @@
   --navy:#1b2c42; --blue:#285f9e; --ink:#253d53; --muted:#60738a;
   --line:#dce5ef; --bg:#f4f6f9; --pale:#edf4fc; --white:#fff;
 }
+.track-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px}
+.research-track{background:#fff;border:1px solid #dce5ef;border-top:4px solid #285f9e;padding:28px;border-radius:7px}
+.track-label{color:#285f9e;font-size:12px;font-weight:700;margin-bottom:12px}.research-track h2{font-size:21px;margin-bottom:14px}.research-track p{margin-top:12px;color:#60738a}.track-result{padding-top:18px;border-top:1px solid #e4ebf4}
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:6px 24px}.method-grid article{padding:22px 24px;border-bottom:1px solid #e7edf5}.method-grid article:nth-child(odd){border-right:1px solid #e7edf5}.method-grid h3{color:#285f9e;margin-bottom:12px}.method-grid p{font-size:14px;color:#60738a;margin-top:10px}.method-status{font-size:12px!important;color:#285f9e!important}
+@media(max-width:700px){.track-grid,.method-grid{grid-template-columns:1fr}.research-track{padding:22px}.method-grid{padding:0 18px}.method-grid article{padding:20px 0}.method-grid article:nth-child(odd){border-right:0}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:108px}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 "Avenir Next","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
