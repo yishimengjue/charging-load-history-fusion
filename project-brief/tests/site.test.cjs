@@ -27,6 +27,11 @@ test('public files contain no client branding, local machine paths or credential
   }
 });
 
+test('brief hides literature labels and reuses the original result figure', () => {
+  for (const page of pages) assert.doesNotMatch(read(page), /文献|sources\.md/);
+  assert.ok(read('methods.html').includes('../figures/mae-op-winter.svg'));
+});
+
 test('local links and assets resolve, including cross-page anchors', () => {
   for (const page of pages) {
     const html = read(page);

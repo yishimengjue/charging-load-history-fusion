@@ -10,7 +10,7 @@
 <article><h3>事件研究与双重差分</h3><p><strong>分析调价后的行为变化</strong>：比较调价站与可比站的订单、电量和时段变化，加入天气与设备状态。</p><p class="method-status">本轮方案：用户响应分析</p></article>
 </div></section>
 <section class="board" id="results"><div class="board-heading"><h2>已有成果：历史信息怎样减少误差</h2><span class="badge">公开数据 OP</span></div>
-<div class="table-scroll"><table class="compact-table"><thead><tr><th>输入方式</th><th>MAE / kW</th><th>相对仅近期</th></tr></thead><tbody><tr><td>最近168小时</td><td>4.9382</td><td>参照</td></tr><tr><td>近期＋近7天同小时记录</td><td>4.6333</td><td><strong>下降6.17%</strong></td></tr><tr><td>近期＋近7天及前2—12周同小时记录</td><td><strong>4.5652</strong></td><td><strong>下降7.55%</strong></td></tr></tbody></table></div>
+<div class="result-exhibit"><img src="../figures/mae-op-winter.svg" width="440" height="332" alt="OP一至三月：仅近期MAE为4.938161，加入近7天同小时为4.633271，再加入远期为4.565178千瓦"><div><h3>同小时历史降低预测误差</h3><p>MAE从<strong>4.9382降至4.5652 kW</strong>。</p><p>重组近7天记录：<strong>下降6.17%</strong>。</p><p>加入更早周记录后：<strong>共下降7.55%</strong>。</p></div></div>
 <p class="board-note">2022年1—3月，18,469个观测目标，3个训练种子的MAE均值。同一神经结构的输入比较；目标为小时边界功率快照。</p></section>
 <section class="board" id="price"><div class="board-heading"><h2>价格研究：信息、行为与定价依据</h2><span class="badge planned">研究方案</span></div><div class="method-grid">
 <article><h3>价格如何进入预测</h3><p>输入<strong>目标时段报价、相邻时段价差、距调价时间</strong>；历史负荷附上当时报价。对照直接拼接与价格条件修正。</p><p><strong>比较：</strong>无价格、有价格、有价格且按目标时段对齐。</p></article>
@@ -18,4 +18,4 @@
 <article><h3>形成定价依据</h3><p>将有数据支持的价格响应用于<strong>候选价表情景比较</strong>，查看负荷、收入与高峰变化。评估利润时加入购电成本。</p><p><strong>验证：</strong>先离线比较，再经企业批准开展受控价格试验。</p></article>
 <article><h3>判断方法是否有用</h3><p>固定历史模型，单独增减价格信息；按月份、站点和调价期评价<strong>MAE与高峰低估</strong>。</p><p><strong>响应验证：</strong>检查调价前趋势与对照支持，预测重要性不作为调价效应。</p></article>
 </div></section>
-<nav class="pager" aria-label="翻页"><a href="index.html">上一页：解决对象</a><a href="data.html">下一页：数据需求</a></nav></main><footer class="footer"><span>充电负荷预测研究</span><a href="sources.md">方法与文献依据</a></footer></body></html>
+<nav class="pager" aria-label="翻页"><a href="index.html">上一页：解决对象</a><a href="data.html">下一页：数据需求</a></nav></main><footer class="footer"><span>充电负荷预测研究</span></footer></body></html>
