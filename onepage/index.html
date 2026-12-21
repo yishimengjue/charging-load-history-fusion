@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#365b7e">
+  <meta name="description" content="充电负荷预测：对照具体方法、完整论文、中英文借鉴片段和方法图解。">
+  <title>充电负荷预测 · 方法与论文对照</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="content.js" defer></script>
+  <script src="diagrams.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到方法表格</a>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">▤</span>充电负荷预测</a>
+    <span class="topbar-note">方法与论文对照 <span>·</span> 2026.12.21</span>
+  </header>
+  <aside class="sidebar" aria-label="方法导航">
+    <div class="nav-heading">研究内容</div>
+    <a class="nav-current" href="#main"><span aria-hidden="true">▦</span> 方法与论文对照</a>
+    <div class="nav-heading method-heading">表格目录</div>
+    <nav id="method-nav" aria-label="定位具体方法"></nav>
+    <div class="sidebar-foot"><span class="small-dot"></span> 点击论文，左右对照<br><span class="foot-indent">带虚线的词可点开解释</span></div>
+  </aside>
+  <main id="main">
+    <div class="page-heading"><div><div class="breadcrumb">充电负荷预测 / 研究方法</div><h1>方法与论文对照</h1></div><span class="count-badge">7 个方法 · 8 篇论文</span></div>
+    <section class="task-summary" aria-label="研究目标">
+      <div><strong>研究目标</strong><p>电价时段改变后，结合<strong>同钟点</strong>与<strong>同电价工况</strong>的历史，预测未来一天的<button class="term" data-term="load">充电负荷</button>。</p></div>
+      <div class="task-flow"><span>起报前的历史</span><b>＋</b><span>目标日历与价表</span><b>→</b><button data-term="horizon">24 个小时的负荷</button></div>
+    </section>
+    <section class="table-panel" aria-label="方法与论文对照表">
+      <div class="table-toolbar">
+        <div class="filters" aria-label="筛选方法类型">
+          <button data-filter="all" aria-pressed="true">全部方法 <span>7</span></button>
+          <button data-filter="foundation" aria-pressed="false">已有方法与依据 <span>4</span></button>
+          <button data-filter="design" aria-pressed="false">本文设计 <span>3</span></button>
+        </div>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索方法或论文" aria-label="搜索方法或论文"><button id="clear-search" aria-label="清空搜索" hidden>×</button></label>
+      </div>
+      <div class="table-scroll" tabindex="0" aria-label="方法对照表，小屏可横向滚动">
+        <table>
+          <caption class="sr-only">每行说明一个方法、对应论文、采用原因和本研究的具体用法。</caption>
+          <colgroup><col class="col-method"><col class="col-paper"><col class="col-why"><col class="col-how"></colgroup>
+          <thead><tr><th scope="col">对应方法</th><th scope="col">论文与对应部分 <span>点击查看</span></th><th scope="col">为什么借鉴</th><th scope="col">如何借鉴 · 本研究的做法</th></tr></thead>
+          <tbody id="method-rows"></tbody>
+        </table>
+        <div id="empty-state" hidden><strong>没有匹配的方法</strong><p>换一个关键词，或清空筛选。</p><button id="reset-filters">显示全部方法</button></div>
+      </div>
+      <div class="table-foot"><span id="result-count" aria-live="polite">显示 7 / 7 个方法</span><span>点击论文看原文与翻译 · 点击方法看具体流程</span></div>
+    </section>
+    <footer>近期走势 + 作息规律 + 电价参照 → 未来一天的充电负荷</footer>
+  </main>
+  <dialog id="paper-dialog" aria-labelledby="paper-dialog-title">
+    <header class="dialog-header"><div><span id="dialog-kicker">论文与当前方法</span><h2 id="paper-dialog-title"></h2></div><button class="close-button" data-close="paper-dialog" aria-label="关闭论文对照">×</button></header>
+    <div id="paper-switcher" class="paper-switcher" aria-label="切换对应文献"></div>
+    <div class="paper-comparison"><section id="source-pane" class="source-pane" aria-label="原论文与对应章节"></section><section id="ours-pane" class="ours-pane" aria-label="本研究的对应方法"></section></div>
+  </dialog>
+  <dialog id="term-dialog" aria-labelledby="term-title"><header><span>解释</span><button class="close-button" data-close="term-dialog" aria-label="关闭名词解释">×</button></header><h2 id="term-title"></h2><div id="term-content"></div></dialog>
+  <dialog id="paper-fact-dialog" aria-labelledby="paper-fact-title">
+    <header class="dialog-header"><div><span id="paper-fact-kicker">原论文的预测任务</span><h2 id="paper-fact-title"></h2></div><button class="close-button" data-close="paper-fact-dialog" aria-label="关闭论文任务说明">×</button></header>
+    <nav id="paper-fact-tabs" class="paper-fact-tabs" aria-label="论文任务信息"></nav>
+    <div id="paper-fact-content"></div>
+  </dialog>
+  <noscript><div class="noscript">请启用 JavaScript，以查看方法对照表和论文。</div></noscript>
+</body>
+</html>
