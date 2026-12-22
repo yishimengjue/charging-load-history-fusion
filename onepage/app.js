@@ -5,7 +5,7 @@
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];
   const methodById = Object.fromEntries(methods.map(m => [m.id, m]));
-  const state = {filter:'all', search:'', method:'recent', paper:'timexer', view:'en', anchor:null, fact:'target', evidence:null};
+  const state = {filter:'all', search:'', method:'recent', paper:'timexer', view:'en', anchor:null, fact:'target', evidence:null, scenario:'shifted'};
   const readerCache=new Map();
   let sourceRevision=0;
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -19,7 +19,7 @@
     $('#method-rows').innerHTML = shown.map(m => {
       const p = papers[m.primary];
       const source = p
-        ? paperButton(m,m.primary,m.paperLabel)+'<span class="paper-venue">'+esc(p.venue)+' · '+p.year+'</span><div class="paper-section">'+esc(m.sectionLabel)+'</div>'+ (m.refs.length>1 ? '<div class="paper-extra"><span>相关对照</span>'+m.refs.slice(1).map(r=>paperButton(m,r.id,null,'secondary-paper')).join('')+'</div>' : '')
+        ? paperButton(m,m.primary,m.paperLabel)+'<span class="paper-venue">'+esc(p.venue)+' · '+p.year+'</span><p class="paper-action">'+esc(window.METHOD_LESSONS[m.primary].sourceLine)+'</p><button class="paper-section source-section-link" data-method-paper="'+m.id+':'+m.primary+'">'+esc(m.sectionLabel)+' ↗</button>'+ (m.refs.length>1 ? '<div class="paper-extra"><span>相关对照</span>'+m.refs.slice(1).map(r=>paperButton(m,r.id,null,'secondary-paper')).join('')+'</div>' : '')
         : '<div class="own-paper-label">本文设计</div><p class="own-paper-context">'+esc(m.ownContext)+'</p><button class="own-detail" data-method="'+m.id+'">查看具体流程 ↗</button>';
       return '<tr id="method-'+m.id+'" data-row="'+m.id+'"><td><span class="row-no">'+m.number+'</span><button class="method-name" data-method="'+m.id+'">'+esc(m.name)+'</button><span class="method-role">'+esc(m.role)+'</span><span class="badge '+(m.group==='design'?'design':'')+'">'+esc(m.badge)+'</span></td><td>'+source+'</td><td><div class="cell-copy"><strong class="cell-takeaway">'+esc(m.takeaway)+'</strong>'+rich(m.why)+'</div></td><td><div class="cell-copy cell-how">'+rich(m.how)+'</div>'+flow(m.flow,m.group==='design')+'</td></tr>';
     }).join('');
@@ -32,6 +32,13 @@
 
   function resetFilters() {
     state.filter='all'; state.search=''; $('#search').value=''; renderTable();
+  }
+
+  function renderScenario() {
+    const s=window.REFERENCE_SCENARIOS[state.scenario];
+    const card=(label,values,method)=>'<button class="reference-card '+method+'" data-method="'+method+'"><span>'+label+' <i>↗</i></span><strong>'+esc(values[0])+'</strong><small>'+esc(values[1])+'</small></button>';
+    $('#reference-example-content').innerHTML='<div class="reference-map"><div class="reference-target"><span>要预测的小时</span><strong>'+esc(s.target[0])+'</strong><small>'+esc(s.target[1])+'</small></div><span class="reference-fork" aria-hidden="true">→</span><div class="reference-options">'+card('作息参照',s.clock,'daily')+card('价格参照',s.tariff,'retrieval')+'</div></div><p class="reference-caption">'+esc(s.caption)+'</p>';
+    $$('[data-scenario]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scenario===state.scenario)));
   }
 
   function jumpToRow(id) {
@@ -98,6 +105,7 @@
     $$('.fact-evidence').forEach(e=>e.classList.remove('fact-evidence'));
     readerNode(id).classList.add('fact-evidence');
     scrollReaderTo(id,24);
+    if(window.matchMedia('(max-width:620px)').matches)$('#reader-scroll').scrollIntoView({block:'center'});
     $('#reader-scroll').focus({preventScroll:true});
   }
 
@@ -164,21 +172,15 @@
     $('#source-pane').innerHTML='<div class="source-heading"><div class="pane-label"><span>本文设计</span><span>与前述方法的连接</span></div><h3 class="design-source-title">'+esc(m.name)+'</h3></div><div class="design-reader"><div class="design-context">'+esc(m.ownContext)+'</div>'+visual.svg+'<div class="design-caption">'+esc(m.designNote)+'</div></div>';
   }
 
+  function lessonFlow(part,kind,parallel=false) {
+    return '<section class="lesson-flow '+kind+'"><h4>'+esc(part.title)+'</h4><ol'+(parallel?' class="parallel-flow"':'')+'>'+part.steps.map(([title,caption],i)=>'<li><span class="flow-dot" aria-hidden="true">'+(parallel&&i<2?(i?'B':'A'):i+1)+'</span><div><strong>'+rich(title)+'</strong><small>'+rich(caption)+'</small></div></li>').join('')+'</ol></section>';
+  }
+
   function renderOurs(data=null) {
-    const m=methodById[state.method],v=window.METHOD_VISUALS[m.id],p=papers[state.paper];
-    const from={
-      price:'负荷预测 → 价格弹性矩阵修正',
-      gna:'只检索起报时已完整观测的窗口',
-      sparse:'周期重排 → 共享参数预测'
-    };
-    const to={
-      price:'目标价格 → 选择历史 + 负荷预测',
-      gna:'起报时已结束且已结算的订单',
-      sparse:'保留同小时原始记录 → 逐目标融合'
-    };
-    const focus=data?.targets.length>1?'<div class="diagram-focus">'+data.targets.map(t=>'<button data-highlight="'+esc(t.id)+'" aria-pressed="'+(t.id===state.anchor)+'">'+esc(t.label)+' ↖</button>').join('')+'</div>':'';
-    const diagram=m.refs.length?v.svg:'<div class="design-summary"><div><span>输入</span><strong>'+esc(m.id==='fusion'?'时钟参照 + 电价参照':'同工况历史负荷')+'</strong></div><i>↓</i><div><span>处理</span><strong>'+esc(m.id==='fusion'?'基础项、表示分别各取0.5':'历史均值 + 目标条件表示')+'</strong></div><i>↓</i><div><span>输出</span><strong>'+esc(m.id==='fusion'?'融合基础项 + 学习修正':'电价侧基础项与内部表示')+'</strong></div></div>';
-    $('#ours-pane').innerHTML='<div class="pane-label"><span>本研究怎样使用</span><span class="badge '+(m.group==='design'?'design':'')+'">'+esc(m.badge)+'</span></div><h3>'+esc(m.name)+'</h3><p class="visual-reason">'+esc(v.reason)+'</p><div class="diagram-legend"><span><i class="legend-source"></i>已有方法 / 已有信息</span><span><i class="legend-ours"></i>本研究的组织与组合</span></div><div class="visual-board">'+diagram+'</div><span class="visual-caption">流程示意</span>'+focus+'<div class="visual-comparison"><div><span>'+(p?esc(p.short):'承接')+'</span><strong>'+esc(from[state.paper]||v.borrow)+'</strong></div><div><span>本研究</span><strong>'+esc(to[state.paper]||v.change)+'</strong></div></div><div class="diagram-terms">'+v.terms.map(id=>'<button data-term="'+id+'">'+esc(terms[id].title)+' ＋</button>').join('')+'</div><button class="back-to-row" data-back-row="'+m.id+'">回到方法表格 ↗</button>';
+    const m=methodById[state.method],v=window.METHOD_VISUALS[m.id],lesson=window.METHOD_LESSONS[state.paper||m.id];
+    const sourceLinks=lesson.sources.length?'<div class="lesson-sources">'+lesson.sources.map(([id,label])=>'<button data-fact-source="'+esc(id)+'">'+esc(label)+' ↖</button>').join('')+'</div>':'';
+    const detailed=m.primary===state.paper?'<details class="construction-detail"><summary>展开本研究的具体构造</summary><div class="visual-board">'+v.svg+'</div><span class="visual-caption">结构示意</span></details>':'';
+    $('#ours-pane').innerHTML='<div class="pane-label"><span>做法与理由</span><span class="lesson-scope">'+esc(lesson.scope)+'</span></div><h3>'+esc(m.name)+'</h3><p class="lesson-need">'+esc(lesson.question)+'</p>'+lessonFlow(lesson.original,'source',m.id==='fusion')+sourceLinks+'<div class="lesson-bridge"><span>借鉴到这里 <i aria-hidden="true">↓</i></span><p>'+esc(lesson.bridge)+'</p></div>'+lessonFlow(lesson.ours,'ours')+'<p class="lesson-payoff">'+esc(lesson.payoff)+'</p>'+detailed+'<div class="diagram-terms">'+v.terms.map(id=>'<button data-term="'+id+'">'+esc(terms[id].title)+' ＋</button>').join('')+'</div><button class="back-to-row" data-back-row="'+m.id+'">回到方法表格 ↗</button>';
   }
 
   function renderReader() {
@@ -205,6 +207,7 @@
     if('filter' in d){state.filter=d.filter;renderTable();}
     if('methodPaper' in d){const [m,p]=d.methodPaper.split(':');openMethod(m,p);}
     if('method' in d)openMethod(d.method);
+    if('scenario' in d && window.REFERENCE_SCENARIOS[d.scenario]){state.scenario=d.scenario;renderScenario();}
     if('switchPaper' in d){state.paper=d.switchPaper;state.view='en';state.anchor=null;state.evidence=null;renderReader();}
     if('paperFact' in d)openPaperFact(d.paperFact);
     if('paperMetric' in d)openPaperMetric();
@@ -235,6 +238,7 @@
   window.addEventListener('scroll',updateActiveNav,{passive:true});
   $('#method-nav').innerHTML=methods.map(m=>'<button data-jump="'+m.id+'"><span>'+m.number+'</span>'+esc(m.nav)+'</button>').join('');
   renderTable();
+  renderScenario();
   const initial=location.hash.slice(1);
   if(methodById[initial])jumpToRow(initial);
 })();
