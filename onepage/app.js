@@ -15,7 +15,7 @@
   const taskKeys=['target','horizon','inputs'];
   const searchIndex = m => [m.name,m.role,m.why,m.how,m.badge,m.example,...taskKeys.map(k=>m.primary?window.PAPER_PROFILES[m.primary][k].summary:m.task[k]),...m.refs.map(r=>papers[r.id].title+' '+papers[r.id].short)].join(' ').toLocaleLowerCase();
   function taskCells(m) {
-    return taskKeys.map(key=>'<td class="task-cell">'+(m.primary?'<button class="table-fact" data-table-fact="'+m.id+':'+key+'" aria-haspopup="dialog"><span>'+esc(window.PAPER_PROFILES[m.primary][key].summary)+'</span><small>原论文设置 ↗</small></button>':'<div class="task-value">'+esc(m.task[key])+'<small>本文设计</small></div>')+'</td>').join('');
+    return taskKeys.map(key=>'<td class="task-cell">'+(m.primary?'<button class="table-fact" data-table-fact="'+m.id+':'+key+'" aria-haspopup="dialog"><span>'+esc(window.PAPER_PROFILES[m.primary][key].summary)+'</span><small>展开 ↗</small></button>':'<div class="task-value">'+esc(m.task[key])+'</div>')+'</td>').join('');
   }
 
   function renderTable() {
@@ -23,9 +23,9 @@
     $('#method-rows').innerHTML = shown.map(m => {
       const p = papers[m.primary];
       const source = p
-        ? paperButton(m,m.primary,m.paperLabel)+'<span class="paper-venue">'+esc(p.venue)+' · '+p.year+'</span><p class="paper-action">'+esc(window.METHOD_LESSONS[m.primary].sourceLine)+'</p><button class="paper-section source-section-link" data-method-paper="'+m.id+':'+m.primary+'">'+esc(m.sectionLabel)+' ↗</button>'+ (m.refs.length>1 ? '<div class="paper-extra"><span>相关对照</span>'+m.refs.slice(1).map(r=>paperButton(m,r.id,null,'secondary-paper')).join('')+'</div>' : '')
+        ? paperButton(m,m.primary,m.paperLabel)+'<span class="paper-venue">'+esc(p.venue)+' · '+p.year+'</span><p class="paper-action">'+esc(window.METHOD_LESSONS[m.primary].sourceLine)+'</p><button class="paper-section source-section-link" data-method-paper="'+m.id+':'+m.primary+'">查看借鉴段落 ↗</button>'+ (m.refs.length>1 ? '<div class="paper-extra"><span>相关论文</span>'+m.refs.slice(1).map(r=>paperButton(m,r.id,null,'secondary-paper')).join('')+'</div>' : '')
         : '<div class="own-paper-label">本文设计</div><p class="own-paper-context">'+esc(m.ownContext)+'</p><button class="own-detail" data-method="'+m.id+'">查看具体流程 ↗</button>';
-      return '<tr id="method-'+m.id+'" data-row="'+m.id+'"><td><span class="row-no">'+m.number+'</span><button class="method-name" data-method="'+m.id+'">'+esc(m.name)+'</button><span class="method-role">'+esc(m.role)+'</span><span class="badge '+(m.group==='design'?'design':'')+'">'+esc(m.badge)+'</span></td><td>'+source+'</td>'+taskCells(m)+'<td><div class="cell-copy"><strong class="cell-takeaway">'+esc(m.takeaway)+'</strong>'+rich(m.why)+'</div></td><td><div class="cell-copy cell-how">'+rich(m.how)+'</div>'+flow(m.flow,m.group==='design')+'</td></tr>';
+      return '<tr id="method-'+m.id+'" data-row="'+m.id+'"><td><span class="row-no">'+m.number+'</span><button class="method-name" data-method="'+m.id+'">'+esc(m.name)+'</button><span class="method-role">'+esc(m.role)+'</span></td><td>'+source+'</td>'+taskCells(m)+'<td><div class="cell-copy">'+rich(m.why)+'</div></td><td><div class="cell-copy cell-how">'+rich(m.how)+'</div>'+flow(m.flow,m.group==='design')+'</td></tr>';
     }).join('');
     $('#empty-state').hidden = shown.length>0;
     $('#result-count').textContent = '显示 '+shown.length+' / '+methods.length+' 个方法';
@@ -175,14 +175,14 @@
 
   function patchExplanation() {
     const hours=Array.from({length:12},(_,i)=>'<span>'+String(i).padStart(2,'0')+'</span>').join('');
-    return '<section class="patch-explanation" aria-label="TimeXer分片与逐小时输出"><h4>12小时是一组输入，输出仍逐小时</h4><div class="patch-scale"><div><strong>1小时</strong><span>输入间隔</span></div><div><strong>12小时</strong><span>每片长度</span></div><div><strong>1小时</strong><span>输出间隔</span></div></div><div class="patch-hours" aria-label="一个片段中的12个小时位置">'+hours+'</div><p class="patch-caption">一片内的12个值，按小时顺序一起编码</p><ol class="patch-process"><li><b>14片 × 每片12个值</b><span>每片映射为64维表示，不取均值</span></li><li><b>加入片段位置，学习时间联系</b><span>片内区分小时位置，片间区分先后</span></li><li><b>输出24个逐小时负荷值</b><span>每个目标小时都有自己的预测</span></li></ol><p class="patch-note">12小时是当前设置。分片会影响局部变化的学习，是否适合尖峰需单独比较。</p><button class="term" data-term="patch">查看分片解释 ＋</button></section>';
+    return '<section class="patch-explanation" aria-label="TimeXer分片与逐小时输出"><h4>12个小时放一组，每个小时仍有自己的值</h4><div class="patch-scale"><div><strong>每小时</strong><span>记录一个值</span></div><div><strong>每12个值</strong><span>放一组来读</span></div><div><strong>每小时</strong><span>给一个预测</span></div></div><div class="patch-hours" aria-label="一组里的12个小时">'+hours+'</div><p class="patch-caption">模型按时间顺序读，12个值不会先平均成一个数。</p><button class="term" data-term="patch">看一个例子 ＋</button></section>';
   }
 
   function renderOurs(data=null) {
     const m=methodById[state.method],v=window.METHOD_VISUALS[m.id],lesson=window.METHOD_LESSONS[state.paper||m.id];
     const sourceLinks=lesson.sources.length?'<div class="lesson-sources">'+lesson.sources.map(([id,label])=>'<button data-fact-source="'+esc(id)+'">'+esc(label)+' ↖</button>').join('')+'</div>':'';
     const detailed=m.primary===state.paper?'<details class="construction-detail"><summary>展开本研究的具体构造</summary><div class="visual-board">'+v.svg+'</div><span class="visual-caption">结构示意</span></details>':'';
-    $('#ours-pane').innerHTML='<div class="pane-label"><span>做法与理由</span><span class="lesson-scope">'+esc(lesson.scope)+'</span></div><h3>'+esc(m.name)+'</h3><p class="lesson-need">'+esc(lesson.question)+'</p>'+lessonFlow(lesson.original,'source',m.id==='fusion')+sourceLinks+'<div class="lesson-bridge"><span>本研究因此采用 <i aria-hidden="true">↓</i></span><p>'+esc(lesson.bridge)+'</p></div>'+lessonFlow(lesson.ours,'ours')+(state.paper==='timexer'?patchExplanation():'')+'<p class="lesson-payoff">'+esc(lesson.payoff)+'</p>'+detailed+'<div class="diagram-terms">'+v.terms.map(id=>'<button data-term="'+id+'">'+esc(terms[id].title)+' ＋</button>').join('')+'</div><button class="back-to-row" data-back-row="'+m.id+'">回到方法表格 ↗</button>';
+    $('#ours-pane').innerHTML='<div class="pane-label"><span>做法与理由</span><span class="lesson-scope">'+esc(lesson.scope)+'</span></div><h3>'+esc(m.name)+'</h3>'+lessonFlow(lesson.original,'source',m.id==='fusion')+sourceLinks+'<div class="lesson-bridge"><span>为什么用在这里 <i aria-hidden="true">↓</i></span><p>'+esc(lesson.bridge)+'</p></div>'+lessonFlow(lesson.ours,'ours')+(state.paper==='timexer'?patchExplanation():'')+detailed+'<div class="diagram-terms">'+v.terms.map(id=>'<button data-term="'+id+'">'+esc(terms[id].title)+' ＋</button>').join('')+'</div><button class="back-to-row" data-back-row="'+m.id+'">回到方法表格 ↗</button>';
   }
 
   function renderReader() {
