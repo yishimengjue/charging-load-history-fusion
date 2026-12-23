@@ -6,17 +6,17 @@
   <meta name="theme-color" content="#365b7e">
   <meta name="description" content="充电负荷预测：对照具体方法、完整论文、中英文借鉴片段和方法图解。">
   <title>充电负荷预测 · 方法与论文对照</title>
-  <link rel="stylesheet" href="styles.css?v=method-reasons-2">
-  <script src="content.js?v=method-reasons-2" defer></script>
-  <script src="diagrams.js?v=method-reasons-2" defer></script>
-  <script src="teaching.js?v=method-reasons-2" defer></script>
-  <script src="app.js?v=method-reasons-2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=task-comparison-3">
+  <script src="content.js?v=task-comparison-3" defer></script>
+  <script src="diagrams.js?v=task-comparison-3" defer></script>
+  <script src="teaching.js?v=task-comparison-3" defer></script>
+  <script src="app.js?v=task-comparison-3" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到方法表格</a>
   <header class="topbar">
     <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">▤</span>充电负荷预测</a>
-    <span class="topbar-note">方法与论文对照 <span>·</span> 2026.12.21</span>
+    <span class="topbar-note">方法与论文对照 <span>·</span> 2026.12.23</span>
   </header>
   <aside class="sidebar" aria-label="方法导航">
     <div class="nav-heading">研究内容</div>
@@ -31,10 +31,6 @@
       <div><strong>研究目标</strong><p>电价时段改变后，结合<strong>同钟点</strong>与<strong>同电价工况</strong>的历史，预测未来一天的<button class="term" data-term="load">充电负荷</button>。</p></div>
       <div class="task-flow"><span>起报前的历史</span><b>＋</b><span>目标日历与价表</span><b>→</b><button data-term="horizon">24 个小时的负荷</button></div>
     </section>
-    <section class="reference-example" aria-label="同钟点与同电价参照示例">
-      <div class="example-heading"><strong>用一个小时看懂两种参照</strong><span>示意场景</span><div class="scenario-switch" aria-label="切换示例价表"><button data-scenario="unchanged" aria-pressed="false">沿用旧价表</button><button data-scenario="shifted" aria-pressed="true">低谷改到中午</button></div></div>
-      <div id="reference-example-content" aria-live="polite"></div>
-    </section>
     <section class="table-panel" aria-label="方法与论文对照表">
       <div class="table-toolbar">
         <div class="filters" aria-label="筛选方法类型">
@@ -44,11 +40,12 @@
         </div>
         <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索方法或论文" aria-label="搜索方法或论文"><button id="clear-search" aria-label="清空搜索" hidden>×</button></label>
       </div>
+      <p class="table-guide">任务设置对应各行的原论文；最后两行展示本文设计。点击设置可查看原文依据。</p>
       <div class="table-scroll" tabindex="0" aria-label="方法对照表，小屏可横向滚动">
-        <table>
-          <caption class="sr-only">每行说明一个方法、对应论文、采用原因和本研究的具体用法。</caption>
-          <colgroup><col class="col-method"><col class="col-paper"><col class="col-why"><col class="col-how"></colgroup>
-          <thead><tr><th scope="col">对应方法</th><th scope="col">论文怎样做 <span>点击对照原文</span></th><th scope="col">为什么借鉴</th><th scope="col">如何借鉴 · 本研究的做法</th></tr></thead>
+        <table class="method-table">
+          <caption class="sr-only">每行说明对应方法、论文、预测对象、提前多久预测、用了哪些输入、为什么借鉴及如何借鉴。</caption>
+          <colgroup><col class="col-method"><col class="col-paper"><col class="col-target"><col class="col-horizon"><col class="col-inputs"><col class="col-why"><col class="col-how"></colgroup>
+          <thead><tr><th scope="col">对应方法</th><th scope="col">论文怎样做 <span>点击对照原文</span></th><th scope="col">预测对象</th><th scope="col">提前多久预测</th><th scope="col">用了哪些输入</th><th scope="col">为什么借鉴 <span>对应本研究的问题</span></th><th scope="col">如何借鉴 <span>本研究的做法</span></th></tr></thead>
           <tbody id="method-rows"></tbody>
         </table>
         <div id="empty-state" hidden><strong>没有匹配的方法</strong><p>换一个关键词，或清空筛选。</p><button id="reset-filters">显示全部方法</button></div>

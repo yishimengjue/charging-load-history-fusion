@@ -5,14 +5,18 @@
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];
   const methodById = Object.fromEntries(methods.map(m => [m.id, m]));
-  const state = {filter:'all', search:'', method:'recent', paper:'timexer', view:'en', anchor:null, fact:'target', evidence:null, scenario:'shifted'};
+  const state = {filter:'all', search:'', method:'recent', paper:'timexer', view:'en', anchor:null, fact:'target', evidence:null};
   const readerCache=new Map();
   let sourceRevision=0;
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const rich = value => esc(value).replace(/\[\[([a-z]+)\|([^\]]+)\]\]/g, (_,id,label) => '<button class="term" data-term="'+id+'">'+label+'</button>');
   const flow = (items, green=false) => '<div class="mini-flow'+(green?' green':'')+'">'+items.map((s,i)=>(i?'<i aria-hidden="true">→</i>':'')+'<span>'+rich(s)+'</span>').join('')+'</div>';
   const paperButton = (m,id,label,cls='paper-link') => '<button class="'+cls+'" data-method-paper="'+m.id+':'+id+'">'+esc(label || papers[id].short)+(cls==='paper-link'?'<span>↗</span>':'')+'</button>';
-  const searchIndex = m => [m.name,m.role,m.why,m.how,m.badge,m.example,...m.refs.map(r=>papers[r.id].title+' '+papers[r.id].short)].join(' ').toLocaleLowerCase();
+  const taskKeys=['target','horizon','inputs'];
+  const searchIndex = m => [m.name,m.role,m.why,m.how,m.badge,m.example,...taskKeys.map(k=>m.primary?window.PAPER_PROFILES[m.primary][k].summary:m.task[k]),...m.refs.map(r=>papers[r.id].title+' '+papers[r.id].short)].join(' ').toLocaleLowerCase();
+  function taskCells(m) {
+    return taskKeys.map(key=>'<td class="task-cell">'+(m.primary?'<button class="table-fact" data-table-fact="'+m.id+':'+key+'" aria-haspopup="dialog"><span>'+esc(window.PAPER_PROFILES[m.primary][key].summary)+'</span><small>原论文设置 ↗</small></button>':'<div class="task-value">'+esc(m.task[key])+'<small>本文设计</small></div>')+'</td>').join('');
+  }
 
   function renderTable() {
     const shown = methods.filter(m => (state.filter==='all' || m.group===state.filter) && searchIndex(m).includes(state.search.toLocaleLowerCase().trim()));
@@ -21,7 +25,7 @@
       const source = p
         ? paperButton(m,m.primary,m.paperLabel)+'<span class="paper-venue">'+esc(p.venue)+' · '+p.year+'</span><p class="paper-action">'+esc(window.METHOD_LESSONS[m.primary].sourceLine)+'</p><button class="paper-section source-section-link" data-method-paper="'+m.id+':'+m.primary+'">'+esc(m.sectionLabel)+' ↗</button>'+ (m.refs.length>1 ? '<div class="paper-extra"><span>相关对照</span>'+m.refs.slice(1).map(r=>paperButton(m,r.id,null,'secondary-paper')).join('')+'</div>' : '')
         : '<div class="own-paper-label">本文设计</div><p class="own-paper-context">'+esc(m.ownContext)+'</p><button class="own-detail" data-method="'+m.id+'">查看具体流程 ↗</button>';
-      return '<tr id="method-'+m.id+'" data-row="'+m.id+'"><td><span class="row-no">'+m.number+'</span><button class="method-name" data-method="'+m.id+'">'+esc(m.name)+'</button><span class="method-role">'+esc(m.role)+'</span><span class="badge '+(m.group==='design'?'design':'')+'">'+esc(m.badge)+'</span></td><td>'+source+'</td><td><div class="cell-copy"><strong class="cell-takeaway">'+esc(m.takeaway)+'</strong>'+rich(m.why)+'</div></td><td><div class="cell-copy cell-how">'+rich(m.how)+'</div>'+flow(m.flow,m.group==='design')+'</td></tr>';
+      return '<tr id="method-'+m.id+'" data-row="'+m.id+'"><td><span class="row-no">'+m.number+'</span><button class="method-name" data-method="'+m.id+'">'+esc(m.name)+'</button><span class="method-role">'+esc(m.role)+'</span><span class="badge '+(m.group==='design'?'design':'')+'">'+esc(m.badge)+'</span></td><td>'+source+'</td>'+taskCells(m)+'<td><div class="cell-copy"><strong class="cell-takeaway">'+esc(m.takeaway)+'</strong>'+rich(m.why)+'</div></td><td><div class="cell-copy cell-how">'+rich(m.how)+'</div>'+flow(m.flow,m.group==='design')+'</td></tr>';
     }).join('');
     $('#empty-state').hidden = shown.length>0;
     $('#result-count').textContent = '显示 '+shown.length+' / '+methods.length+' 个方法';
@@ -32,13 +36,6 @@
 
   function resetFilters() {
     state.filter='all'; state.search=''; $('#search').value=''; renderTable();
-  }
-
-  function renderScenario() {
-    const s=window.REFERENCE_SCENARIOS[state.scenario];
-    const card=(label,values,method)=>'<button class="reference-card '+method+'" data-method="'+method+'"><span>'+label+' <i>↗</i></span><strong>'+esc(values[0])+'</strong><small>'+esc(values[1])+'</small></button>';
-    $('#reference-example-content').innerHTML='<div class="reference-map"><div class="reference-target"><span>要预测的小时</span><strong>'+esc(s.target[0])+'</strong><small>'+esc(s.target[1])+'</small></div><span class="reference-fork" aria-hidden="true">→</span><div class="reference-options">'+card('作息参照',s.clock,'daily')+card('价格参照',s.tariff,'retrieval')+'</div></div><p class="reference-caption">'+esc(s.caption)+'</p>';
-    $$('[data-scenario]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scenario===state.scenario)));
   }
 
   function jumpToRow(id) {
@@ -176,11 +173,16 @@
     return '<section class="lesson-flow '+kind+'"><h4>'+esc(part.title)+'</h4><ol'+(parallel?' class="parallel-flow"':'')+'>'+part.steps.map(([title,caption],i)=>'<li><span class="flow-dot" aria-hidden="true">'+(parallel&&i<2?(i?'B':'A'):i+1)+'</span><div><strong>'+rich(title)+'</strong><small>'+rich(caption)+'</small></div></li>').join('')+'</ol></section>';
   }
 
+  function patchExplanation() {
+    const hours=Array.from({length:12},(_,i)=>'<span>'+String(i).padStart(2,'0')+'</span>').join('');
+    return '<section class="patch-explanation" aria-label="TimeXer分片与逐小时输出"><h4>12小时是一组输入，输出仍逐小时</h4><div class="patch-scale"><div><strong>1小时</strong><span>输入间隔</span></div><div><strong>12小时</strong><span>每片长度</span></div><div><strong>1小时</strong><span>输出间隔</span></div></div><div class="patch-hours" aria-label="一个片段中的12个小时位置">'+hours+'</div><p class="patch-caption">一片内的12个值，按小时顺序一起编码</p><ol class="patch-process"><li><b>14片 × 每片12个值</b><span>每片映射为64维表示，不取均值</span></li><li><b>加入片段位置，学习时间联系</b><span>片内区分小时位置，片间区分先后</span></li><li><b>输出24个逐小时负荷值</b><span>每个目标小时都有自己的预测</span></li></ol><p class="patch-note">12小时是当前设置。分片会影响局部变化的学习，是否适合尖峰需单独比较。</p><button class="term" data-term="patch">查看分片解释 ＋</button></section>';
+  }
+
   function renderOurs(data=null) {
     const m=methodById[state.method],v=window.METHOD_VISUALS[m.id],lesson=window.METHOD_LESSONS[state.paper||m.id];
     const sourceLinks=lesson.sources.length?'<div class="lesson-sources">'+lesson.sources.map(([id,label])=>'<button data-fact-source="'+esc(id)+'">'+esc(label)+' ↖</button>').join('')+'</div>':'';
     const detailed=m.primary===state.paper?'<details class="construction-detail"><summary>展开本研究的具体构造</summary><div class="visual-board">'+v.svg+'</div><span class="visual-caption">结构示意</span></details>':'';
-    $('#ours-pane').innerHTML='<div class="pane-label"><span>做法与理由</span><span class="lesson-scope">'+esc(lesson.scope)+'</span></div><h3>'+esc(m.name)+'</h3><p class="lesson-need">'+esc(lesson.question)+'</p>'+lessonFlow(lesson.original,'source',m.id==='fusion')+sourceLinks+'<div class="lesson-bridge"><span>借鉴到这里 <i aria-hidden="true">↓</i></span><p>'+esc(lesson.bridge)+'</p></div>'+lessonFlow(lesson.ours,'ours')+'<p class="lesson-payoff">'+esc(lesson.payoff)+'</p>'+detailed+'<div class="diagram-terms">'+v.terms.map(id=>'<button data-term="'+id+'">'+esc(terms[id].title)+' ＋</button>').join('')+'</div><button class="back-to-row" data-back-row="'+m.id+'">回到方法表格 ↗</button>';
+    $('#ours-pane').innerHTML='<div class="pane-label"><span>做法与理由</span><span class="lesson-scope">'+esc(lesson.scope)+'</span></div><h3>'+esc(m.name)+'</h3><p class="lesson-need">'+esc(lesson.question)+'</p>'+lessonFlow(lesson.original,'source',m.id==='fusion')+sourceLinks+'<div class="lesson-bridge"><span>本研究因此采用 <i aria-hidden="true">↓</i></span><p>'+esc(lesson.bridge)+'</p></div>'+lessonFlow(lesson.ours,'ours')+(state.paper==='timexer'?patchExplanation():'')+'<p class="lesson-payoff">'+esc(lesson.payoff)+'</p>'+detailed+'<div class="diagram-terms">'+v.terms.map(id=>'<button data-term="'+id+'">'+esc(terms[id].title)+' ＋</button>').join('')+'</div><button class="back-to-row" data-back-row="'+m.id+'">回到方法表格 ↗</button>';
   }
 
   function renderReader() {
@@ -189,14 +191,15 @@
     $('#dialog-kicker').textContent=p?'论文全文 · 借鉴片段 · 方法图解':'方法图解';
     $('#paper-switcher').hidden=!m.refs.length;
     $('#paper-switcher').innerHTML=m.refs.length?'<span>对应论文</span>'+m.refs.map(r=>'<button data-switch-paper="'+r.id+'" aria-pressed="'+(r.id===state.paper)+'">'+esc(papers[r.id].short)+'</button>').join(''):'';
-    renderSource();renderOurs();
+    const ready=renderSource();renderOurs();
     $('#source-pane').scrollTop=0;$('#ours-pane').scrollTop=0;$('.paper-comparison').scrollTop=0;
+    return ready;
   }
 
   function openMethod(id,paper) {
     const m=methodById[id];if(!m)return;
     state.method=id;state.paper=paper || m.primary || null;state.view='en';state.anchor=null;state.evidence=null;
-    renderReader();openDialog('paper-dialog');
+    const ready=renderReader();openDialog('paper-dialog');return ready;
   }
 
   document.addEventListener('click',e=>{
@@ -207,7 +210,7 @@
     if('filter' in d){state.filter=d.filter;renderTable();}
     if('methodPaper' in d){const [m,p]=d.methodPaper.split(':');openMethod(m,p);}
     if('method' in d)openMethod(d.method);
-    if('scenario' in d && window.REFERENCE_SCENARIOS[d.scenario]){state.scenario=d.scenario;renderScenario();}
+    if('tableFact' in d){const [m,key]=d.tableFact.split(':');openMethod(m).then(()=>{if(state.method===m && $('#paper-dialog').open)openPaperFact(key);});}
     if('switchPaper' in d){state.paper=d.switchPaper;state.view='en';state.anchor=null;state.evidence=null;renderReader();}
     if('paperFact' in d)openPaperFact(d.paperFact);
     if('paperMetric' in d)openPaperMetric();
@@ -238,7 +241,6 @@
   window.addEventListener('scroll',updateActiveNav,{passive:true});
   $('#method-nav').innerHTML=methods.map(m=>'<button data-jump="'+m.id+'"><span>'+m.number+'</span>'+esc(m.nav)+'</button>').join('');
   renderTable();
-  renderScenario();
   const initial=location.hash.slice(1);
   if(methodById[initial])jumpToRow(initial);
 })();
