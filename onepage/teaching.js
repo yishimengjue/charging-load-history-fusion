@@ -203,7 +203,7 @@ window.METHOD_LESSONS = {
         ['端到端融合输出', '在模型内部同时权衡作息和电价两路证据']
       ]
     },
-    sources: [['price-abstract', '公开摘要 · 价格弹性修正链路']]
+    sources: [['price-p6-b1', '§4.1 · 24×24 弹性矩阵'], ['price-p6-b29', '§4.2 · 负荷修正公式'], ['price-p10-b5', '§5.3 · 调价日效果（降59.4%）']]
   },
   tariff: {
     scope: '本文路径设计',

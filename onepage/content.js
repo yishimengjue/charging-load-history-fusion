@@ -8,7 +8,7 @@ window.RESEARCH = {
       "relation": "电价接入近邻方法",
       "title": "A hybrid attention-based Seq2Seq framework for EV charging load forecasting integrating meteorological factors and price elasticity",
       "authors": "Zhou, Xiang, Li, Li, Li & Liu",
-      "section": "Abstract · 价格弹性修正",
+      "section": "§4 · 岭回归价格弹性矩阵与负荷修正 · 第6页",
       "url": "https://doi.org/10.1016/j.apenergy.2026.128421",
       "reader": "https://ideas.repec.org/a/eee/appene/v423y2026ics0306261926010755.html",
       "quote": "The price elasticity matrix is then used to revise the forecasting results to account for the impact of electricity prices on load.",
@@ -30,8 +30,9 @@ window.RESEARCH = {
       "difference": "该文在输出端用价格弹性矩阵修正预测结果；本研究则把电价提前用于输入表示和同工况历史检索。",
       "location": "研究动机 / 电价变化与历史可比性",
       "sectionId": "question",
-      "level": "摘要",
-      "brief": "本文针对气象与电价变化导致的电动汽车充电负荷预测误差，先用近邻互信息自适应筛选关键气象因子，再通过融合 TCN、LSTM 与混合注意力的 Seq2Seq 模型输出多步预测，并在输出端引入价格弹性矩阵修正电价对负荷的影响。"
+      "level": "方法原文",
+      "brief": "本文针对气象与电价波动对电动汽车充电负荷预测的影响，先用 K 近邻互信息自适应筛选关键气象因子，再以 9 天历史通过 Seq2Seq-TCN-LSTMA 输出未来 24 小时预测，并在输出端引入岭回归估计的 24×24 价格弹性矩阵修正电价调整后的跨时段负荷变化（调价日 MAE 降 59.4%、MAPE 降至 5.47%）。",
+      "locator": "PDF page 6, Section 4.1–4.2"
     },
     "timexer": {
       "short": "TimeXer",
@@ -1689,7 +1690,7 @@ window.PAPER_PROFILES = {
   },
   "price": {
     "type": "journal",
-    "checkedAt": "2026-12-21",
+    "checkedAt": "2026-12-24",
     "metric": {
       "value": "12.2",
       "year": 2025,
@@ -1698,89 +1699,129 @@ window.PAPER_PROFILES = {
       "sourceLabel": "Elsevier · Journal Insights"
     },
     "target": {
-      "summary": "城市电动汽车充电负荷",
+      "summary": "城市主城区逐小时充电负荷",
       "rows": [
         [
           "预测对象",
-          "气象与电价波动条件下的多步电动汽车充电负荷。"
+          "中国中部某城市主城区逐小时电动汽车充电负荷。"
         ],
         [
-          "数据来源",
-          "中国中部某城市真实充电站运行数据。"
+          "数据跨度",
+          "2023 年 1 月 1 日至 12 月 12 日，及 2024 年 3 月 1 日至 8 月 31 日（含 2024 年 6 月新工商业分时电价调整）。"
         ]
       ],
       "sources": [
         {
-          "id": "price-abstract",
-          "label": "公开摘要"
-        }
-      ],
-      "note": ""
-    },
-    "horizon": {
-      "summary": "多步充电负荷（Seq2Seq 一次输出）",
-      "rows": [
-        [
-          "多步输出",
-          "采用 Seq2Seq 一次输出未来多个时点，避免滚动预测误差累积。"
-        ]
-      ],
-      "sources": [
+          "id": "price-p6-b53",
+          "label": "§5 · 案例数据说明"
+        },
         {
-          "id": "price-abstract",
-          "label": "公开摘要"
-        }
-      ],
-      "note": ""
-    },
-    "inputs": {
-      "summary": "历史负荷 ＋ 气象因子 ＋ 价格弹性矩阵",
-      "rows": [
-        [
-          "气象筛选",
-          "通过近邻互信息估计与自适应筛选，保留强相关、低冗余气象因素。"
-        ],
-        [
-          "电价引入",
-          "在 Seq2Seq-TCN-LSTMA 预测后，用价格弹性矩阵修正负荷预测值。"
-        ]
-      ],
-      "sources": [
-        {
-          "id": "price-abstract",
-          "label": "公开摘要"
-        }
-      ],
-      "note": ""
-    },
-    "baselines": {
-      "summary": "Seq2Seq-TCN-LSTMA ＋ 价格弹性矩阵",
-      "rows": [
-        [
-          "模型链路",
-          "近邻互信息气象筛选 → Seq2Seq-TCN-LSTMA → 价格弹性矩阵修正。"
-        ]
-      ],
-      "sources": [
-        {
-          "id": "price-abstract",
-          "label": "公开摘要"
+          "id": "price-p10-b4",
+          "label": "§5.3 · 2024年6月调价场景"
         }
       ],
       "note": ""
     },
     "history": {
-      "summary": "多步历史序列",
+      "summary": "9天",
       "rows": [
         [
-          "历史输入",
-          "Seq2Seq-TCN-LSTMA 接收历史多步充电负荷与筛选后的气象序列。"
+          "输入序列长度",
+          "参考过去 9 天逐小时序列（表 1：Input sequence length = 9 days）。"
+        ],
+        [
+          "弹性矩阵估计",
+          "利用历史逐日对数差分拟合 24×24 跨时段岭回归价格弹性矩阵。"
         ]
       ],
       "sources": [
         {
-          "id": "price-abstract",
-          "label": "公开摘要"
+          "id": "price-p6-b58",
+          "label": "表1 · 输入序列长度（9天）"
+        },
+        {
+          "id": "price-p6-b1",
+          "label": "§4.1 · 24×24 弹性矩阵"
+        }
+      ],
+      "note": ""
+    },
+    "horizon": {
+      "summary": "未来24小时（逐小时）",
+      "rows": [
+        [
+          "预测跨度",
+          "一次输出未来 24 小时逐小时充电负荷（表 1：Prediction length = 24 h）。"
+        ],
+        [
+          "评估场景",
+          "常态四季典型日（4/7/10/12 月 21 日）、气象剧变日（4 月 22 日、11 月 10 日）及 2024 年 6 月 1 日调价日。"
+        ]
+      ],
+      "sources": [
+        {
+          "id": "price-p6-b58",
+          "label": "表1 · 预测长度（24小时）"
+        },
+        {
+          "id": "price-p6-b55",
+          "label": "§5.1 · 常态场景测试日"
+        }
+      ],
+      "note": ""
+    },
+    "inputs": {
+      "summary": "历史充电负荷 ＋ 互信息筛选气象因子 ＋ 24×24 价格弹性矩阵",
+      "rows": [
+        [
+          "历史负荷",
+          "过去 9 天逐小时充电负荷曲线。"
+        ],
+        [
+          "气象因子",
+          "温度、辐射、风速、AQI 与天气状况经 K 近邻互信息（阈值 0.04）筛选，并结合预测日气象局天气预报。"
+        ],
+        [
+          "电价修正",
+          "在 Seq2Seq-TCN-LSTMA 输出后，按基准月与目标月各小时电价相对变化率乘以 24×24 弹性矩阵修正。"
+        ]
+      ],
+      "sources": [
+        {
+          "id": "price-p6-b53",
+          "label": "§5 · 输入数据类型"
+        },
+        {
+          "id": "price-p6-b29",
+          "label": "§4.2 · 弹性系数负荷修正"
+        }
+      ],
+      "note": ""
+    },
+    "baselines": {
+      "summary": "LSTM、LightGBM、TimesNet、TDFormer、Seq2Seq-LSTM",
+      "rows": [
+        [
+          "对比基线（5 种）",
+          "LSTM、LightGBM、TimesNet、TDFormer、Seq2Seq-LSTM。"
+        ],
+        [
+          "调价场景效果",
+          "2024 年 6 月 1 日调价日，加价格弹性矩阵后 MAE 从 1104.51 降至 448.43（降 59.4%），MAPE 从 13.23% 降至 5.47%。"
+        ]
+      ],
+      "sources": [
+        {
+          "id": "price-p6-b55",
+          "label": "§5.1 · 对比模型列表"
+        },
+        {
+          "id": "price-p7-b0",
+          "label": "§5.1 · 树模型与时序模型对照"
+        },
+        {
+          "id": "price-p10-b5",
+          "label": "§5.3 · 调价前后精度对比"
         }
       ],
       "note": ""
@@ -2075,35 +2116,73 @@ window.PASSAGE_EXPLAINERS = {
     }
   },
   "price": {
-    "price-abstract-4": {
-      "badge": "原文要点 · 价格弹性修正 vs 前置检索",
-      "title": "同样把电价放进充电负荷预测，这篇 Applied Energy 论文和我们的切入点有什么不同？",
-      "tldr": "该文先用神经网络按常规预测出负荷，再在最后乘一个“价格弹性矩阵”微调结果；我们则是把电价提前放进“找哪段历史来参考”这一步。",
+    "price-p6-b1": {
+      "badge": "原文要点 · 24×24 价格弹性矩阵",
+      "title": "为什么要用“24×24 价格弹性矩阵 ＋ 岭回归”？因为某小时调价不仅影响本小时，还会把车赶去别的时段",
+      "tldr": "中午降价时，不仅中午充电量会飙升，原本打算晚上充的车也可能提前到中午——所以要建一张 24×24 的跨时段影响表，用岭回归防止各小时电价高度共线导致系数发散。",
       "jargon": [
         [
-          "价格弹性矩阵（Price Elasticity Matrix）",
-          "描述“某时段涨价/降价 1%，本时段和其他时段负荷会增减百分之几”的系数表。"
+          "24×24 价格弹性矩阵 Q",
+          "第 h 行、第 j 列记录“j 点电价涨跌 1%，会引起 h 点充电负荷增减百分之几”，既含本时段自弹性，也含跨时段移峰互弹性。"
         ],
         [
-          "输出端后修正",
-          "先把负荷预测出来，最后再按弹性系数把预测曲线调高或压低。"
+          "对数一阶差分 ΔlnP / ΔlnE",
+          "取相邻两天同一小时的对数差，近似代表“今天比昨天涨跌了百分之几”，剔除长期趋势。"
+        ],
+        [
+          "岭回归（Ridge Regression）",
+          "分时电价各个小时往往同步变动（多重共线性强），加 L2 正则项 λI 让估计出的弹性系数更稳健。"
         ]
       ],
       "steps": [
         [
-          "气象筛选 + Seq2Seq 预测",
-          "先结合历史负荷与气象因素算出基础多步负荷预测。"
+          "算日际变化率",
+          "用连续两天的负荷和电价对数差，得到各小时变化率并加入工作日哑变量。"
         ],
         [
-          "叠加价格弹性修正",
-          "在输出端用价格弹性矩阵调整各时段预测值。"
+          "岭回归估 24×24 系数",
+          "对每个小时 h 回归 24 个小时的电价变化，得到完整跨时段弹性矩阵 Q。"
         ],
         [
-          "与本研究的对照",
-          "当分时价表整段翻转（中午新设低谷）时，直接从旧低谷检索历史参照，与事后弹性修正形成两条互补思路。"
+          "还原回原始量纲",
+          "除以电价差分标准差还原系数，用于调价后的负荷修正。"
         ]
       ],
-      "ours": "我们把电价前移到输入特征和跨钟点历史检索中，让模型在生成预测之前就看到“旧低谷里真实充了多少电”。"
+      "ours": "该文在“预测之后”靠 24×24 弹性矩阵做线性比例修正；我们则在“预测之前”直接按电价档位和入段位置跨钟点检索旧低谷真实负荷，两者是价格进入预测链路的两种不同范式。"
+    },
+    "price-p6-b29": {
+      "badge": "原文要点 · 输出端负荷修正",
+      "title": "拿到弹性矩阵后怎么改预测结果？算出每个小时的修正系数，直接乘在基线预测上",
+      "tldr": "先让 Seq2Seq-TCN-LSTMA 不看新价表输出一套“基线预测”，再把新旧两月各小时电价变化率按弹性矩阵加权求和，乘到基线负荷上完成调价修正。",
+      "jargon": [
+        [
+          "电价相对变化率 δ_j",
+          "(目标月 j 点电价 − 基准月 j 点电价) / 基准月 j 点电价。"
+        ],
+        [
+          "修正因子 φ_h",
+          "1 ＋ Σ Q_{h,j} · δ_j：若结果是 1.35，就把基线模型预测的 h 点负荷直接调高 35%。"
+        ],
+        [
+          "输出端后修正",
+          "神经网络主干本身不检索同工况历史，而是在预测完成后按公式乘系数缩放。"
+        ]
+      ],
+      "steps": [
+        [
+          "神经网络先给基线预测 y_h",
+          "用过去 9 天负荷和筛选后的气象因子预测未来 24 小时基础负荷。"
+        ],
+        [
+          "按新旧价表算电价变动 δ_j",
+          "对比调价当月与基准月 24 个小时的电价相对变化率。"
+        ],
+        [
+          "乘修正因子得最终负荷 y′_h",
+          "在 2024 年 6 月 1 日调价测试日上，把 MAE 从 1104.51 降到 448.43（降 59.4%）。"
+        ]
+      ],
+      "ours": "对比这种事后乘比例修正，我们的双坐标方法直接把旧低谷（如旧 23:00）的真实负荷形态调出来当起点，更适合分时价档结构大幅翻转的场景。"
     }
   }
 };
@@ -2194,12 +2273,20 @@ window.SENTENCE_HIGHLIGHTS = {
     }
   },
   "price": {
-    "price-abstract-4": {
+    "price-p6-b1": {
       "en": [
-        "The price elasticity matrix is then used to revise the forecasting results to account for the impact of electricity prices on load."
+        "To accurately characterize the cross-effects of charging load across different hours, this paper constructs a complete 24 × 24 elasticity matrix and uses ridge regression."
       ],
       "zh": [
-        "随后使用价格弹性矩阵修正预测结果，以考虑电价对负荷的影响。"
+        "为准确表征充电负荷在不同小时之间的跨时段影响，本文构建了一个完整的24×24价格弹性矩阵，并采用岭回归进行估计。"
+      ]
+    },
+    "price-p6-b29": {
+      "en": [
+        "The estimated elasticity coefficients are used to quantify the expected impact of electricity price changes on load and to adjust the original forecast values accordingly."
+      ],
+      "zh": [
+        "利用估计得到的弹性系数定量衡量电价变化对充电负荷的预期影响，并据此对原始预测值进行修正。"
       ]
     }
   }
