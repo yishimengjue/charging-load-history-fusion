@@ -54,9 +54,10 @@
             '<p class="paper-action">'+esc(window.METHOD_LESSONS[m.primary].sourceLine)+'</p>' +
             (m.refs.length > 1 ? '<div class="paper-extra"><span>延伸</span>'+m.refs.slice(1).map(r => paperButton(m, r.id, null, 'secondary-paper')).join('')+'</div>' : '')
           : '<div class="row-head"><span class="row-no">'+m.number+'</span><button class="method-name own" data-method="'+m.id+'">'+esc(m.name)+'</button></div>' +
-            '<div class="own-paper-label">本文设计</div>' +
+            '<div class="own-paper-label">本文核心设计</div>' +
             '<p class="own-paper-context">'+esc(m.ownContext)+'</p>' +
-            '<button class="own-detail" data-method="'+m.id+'">查看结构图 ↗</button>';
+            '<button class="own-detail" data-method="'+m.id+'">查看结构图 ↗</button>' +
+            (m.refs.length ? '<div class="paper-extra"><span>思想依据</span>'+m.refs.map(r => paperButton(m, r.id, null, 'secondary-paper')).join('')+'</div>' : '');
 
         htmlParts.push(
           '<tr id="method-'+m.id+'" data-row="'+m.id+'" data-group="'+m.group+'">' +
@@ -442,9 +443,12 @@
     const m = methodById[state.method], p = papers[state.paper];
     $('#paper-dialog-title').textContent = m.name;
     $('#dialog-kicker').textContent = p ? '原论文全文阅读 · 借鉴逻辑对照' : '本文设计结构图';
-    $('#paper-switcher').hidden = m.refs.length <= 1;
-    $('#paper-switcher').innerHTML = m.refs.length > 1
-      ? '<span>文献</span>' + m.refs.map(r => '<button data-switch-paper="'+r.id+'" aria-pressed="'+(r.id === state.paper)+'">'+esc(papers[r.id].short)+'</button>').join('')
+    const showSwitcher = (!m.primary && m.refs.length > 0) || m.refs.length > 1;
+    $('#paper-switcher').hidden = !showSwitcher;
+    $('#paper-switcher').innerHTML = showSwitcher
+      ? '<span>切换</span>' +
+        (!m.primary ? '<button data-switch-paper="" aria-pressed="'+(!state.paper)+'">本文结构图</button>' : '') +
+        m.refs.map(r => '<button data-switch-paper="'+r.id+'" aria-pressed="'+(r.id === state.paper)+'">'+esc(papers[r.id].short)+'</button>').join('')
       : '';
     const ready = renderSource();
     renderOurs();
@@ -501,7 +505,7 @@
         const [m, key] = d.tableFact.split(':');
         openMethod(m).then(() => { if (state.method === m && $('#paper-dialog').open) openPaperFact(key); });
       }
-      if ('switchPaper' in d) { state.paper = d.switchPaper; state.view = 'en'; state.anchor = null; state.evidence = null; renderReader(); }
+      if ('switchPaper' in d) { state.paper = d.switchPaper || null; state.view = 'en'; state.anchor = null; state.evidence = null; renderReader(); }
       if ('paperFact' in d) openPaperFact(d.paperFact);
       if ('paperMetric' in d) openPaperMetric();
       if ('factSource' in d) showFactSource(d.factSource);
