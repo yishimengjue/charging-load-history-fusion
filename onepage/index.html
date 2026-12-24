@@ -3,65 +3,177 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#365b7e">
-  <meta name="description" content="充电负荷预测：对照具体方法、完整论文、中英文借鉴片段和方法图解。">
+  <meta name="theme-color" content="#204f78">
+  <meta name="description" content="充电负荷预测方法与论文对照：整体流程图、主要模型、数据组织与价格侧参考文献一览，支持中英文论文全文阅读。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23204f78%22/><text x=%2216%22 y=%2222%22 font-size=%2218%22 text-anchor=%22middle%22 fill=%22white%22>▤</text></svg>">
   <title>充电负荷预测 · 方法与论文对照</title>
-  <link rel="stylesheet" href="styles.css?v=readable-type-5">
-  <script src="content.js?v=plain-language-4" defer></script>
-  <script src="diagrams.js?v=plain-language-4" defer></script>
-  <script src="teaching.js?v=plain-language-4" defer></script>
-  <script src="app.js?v=plain-language-4" defer></script>
+  <link rel="stylesheet" href="styles.css?v=teacher-view-6">
+  <script src="content.js?v=teacher-view-6" defer></script>
+  <script src="diagrams.js?v=teacher-view-6" defer></script>
+  <script src="teaching.js?v=teacher-view-6" defer></script>
+  <script src="app.js?v=teacher-view-6" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到方法表格</a>
   <header class="topbar">
     <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">▤</span>充电负荷预测</a>
-    <span class="topbar-note">方法与论文对照 <span>·</span> 2026.12.23</span>
+    <span class="topbar-note">方法与论文对照 <span>·</span> 2026.12.24</span>
   </header>
   <aside class="sidebar" aria-label="方法导航">
-    <div class="nav-heading">研究内容</div>
-    <a class="nav-current" href="#main"><span aria-hidden="true">▦</span> 方法与论文对照</a>
-    <div class="nav-heading method-heading">表格目录</div>
+    <div class="nav-heading">总览</div>
+    <a class="nav-current" href="#overview-flow"><span aria-hidden="true">⇄</span> 整体方法流程</a>
+    <div class="nav-heading method-heading">三层对照目录</div>
     <nav id="method-nav" aria-label="定位具体方法"></nav>
-    <div class="sidebar-foot"><span class="small-dot"></span> 点击论文，左右对照<br><span class="foot-indent">带虚线的词可点开解释</span></div>
+    <div class="sidebar-foot"><span class="small-dot"></span> 点击表格论文，对照全文<br><span class="foot-indent">虚线词可点开看解释</span></div>
   </aside>
   <main id="main">
-    <div class="page-heading"><div><div class="breadcrumb">充电负荷预测 / 研究方法</div><h1>方法与论文对照</h1></div><span class="count-badge">7 个方法 · 8 篇论文</span></div>
-    <section class="task-summary" aria-label="研究目标">
-      <div><strong>研究目标</strong><p>电价时段改变后，结合<strong>同钟点</strong>与<strong>同电价工况</strong>的历史，预测未来一天的<button class="term" data-term="load">充电负荷</button>。</p></div>
-      <div class="task-flow"><span>起报前的历史</span><b>＋</b><span>目标日历与价表</span><b>→</b><button data-term="horizon">24 个小时的负荷</button></div>
+    <div class="page-heading">
+      <div>
+        <div class="breadcrumb">充电负荷预测 / 论文方法对照</div>
+        <h1>方法与论文对照</h1>
+      </div>
+      <span class="count-badge">7 个模块 · 8 篇参考文献</span>
+    </div>
+
+    <section class="overview-flow" id="overview-flow" aria-label="整体方法流程图">
+      <div class="overview-head">
+        <div>
+          <span class="overview-kicker">整体研究链路</span>
+          <h2>双坐标历史融合预测流程：从“只看同钟点”到“作息 ＋ 电价工况双参考”</h2>
+          <p>充电站负荷同时受<strong>出行作息</strong>与<strong>分时电价</strong>驱动。调价把原高价中午改为低谷后，旧中午的作息仍在但价格工况已变。本方法在每日 00:00 起报时，并行构造<strong>时钟作息路径</strong>与<strong>电价工况路径</strong>，固定融合后再由输出层修正，一次预测未来 <button class="term" data-term="horizon">24 小时负荷</button>。</p>
+        </div>
+      </div>
+
+      <div class="arch-flow" role="list" aria-label="预测主流程图">
+        <div class="arch-col arch-inputs" role="listitem">
+          <div class="arch-col-title">① 输入数据与边界</div>
+          <button class="arch-card blue" data-jump="recent">
+            <strong>最近 168 小时曲线</strong>
+            <span>过去 7 天逐小时负荷、日历、电价</span>
+            <em>01 · TimeXer</em>
+          </button>
+          <button class="arch-card blue" data-jump="known">
+            <strong>未来已知条件与因果边界</strong>
+            <span>目标星期/时刻/已公布价表；历史限起报前已结算订单</span>
+            <em>04 · TFT / GNA</em>
+          </button>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">→</div>
+
+        <div class="arch-col arch-paths" role="listitem">
+          <div class="arch-col-title">② 并行构造两条参考路径</div>
+          <div class="arch-branch blue-branch">
+            <div class="branch-badge">时钟作息路径（保留出行节奏）</div>
+            <div class="branch-steps">
+              <button class="arch-step" data-jump="recent"><strong>TimeXer 分片编码</strong><span>14 片 × 12 小时近期走势</span></button>
+              <span class="step-plus" aria-hidden="true">＋</span>
+              <button class="arch-step" data-jump="daily"><strong>前 7 天同小时</strong><span>日周期 7 条 · LSTNet</span></button>
+              <span class="step-plus" aria-hidden="true">＋</span>
+              <button class="arch-step" data-jump="weekly"><strong>前 2–12 周同星期</strong><span>周周期 11 条 · Amara 等</span></button>
+            </div>
+            <div class="branch-out">输出：时钟基础项 ＋ 时钟内部表示</div>
+          </div>
+
+          <div class="arch-branch green-branch">
+            <div class="branch-badge">电价工况路径（应对调价失配）</div>
+            <div class="branch-steps">
+              <button class="arch-step" data-jump="retrieval"><strong>按价档＋入段位置检索</strong><span>跨钟点最多 7 条 · XMatch</span></button>
+              <span class="step-arrow" aria-hidden="true">→</span>
+              <button class="arch-step" data-jump="tariff"><strong>同工况均值作负荷起点</strong><span>去钟点目标条件表示</span></button>
+            </div>
+            <div class="branch-out">输出：电价均值起点 ＋ 电价内部表示</div>
+          </div>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">→</div>
+
+        <div class="arch-col arch-output" role="listitem">
+          <div class="arch-col-title">③ 双路径融合与输出</div>
+          <button class="arch-card green" data-jump="fusion">
+            <strong>固定 0.5 / 0.5 融合</strong>
+            <span>两路基础项各取一半，两路表示各取一半</span>
+            <em>07 · Dual_NoGate</em>
+          </button>
+          <div class="arch-down" aria-hidden="true">↓</div>
+          <div class="arch-result">
+            <strong>融合基础项 ＋ 学习残差修正</strong>
+            <span>输出次日 00:00–23:00 共 24 小时充电负荷</span>
+          </div>
+        </div>
+      </div>
+      <p class="overview-tip">点击流程图中任意模块，可直接定位下方对应行与参考文献；点击论文名打开全文阅读对照。</p>
     </section>
+
     <section class="table-panel" aria-label="方法与论文对照表">
       <div class="table-toolbar">
-        <div class="filters" aria-label="筛选方法类型">
-          <button data-filter="all" aria-pressed="true">全部方法 <span>7</span></button>
-          <button data-filter="foundation" aria-pressed="false">已有方法与依据 <span>4</span></button>
-          <button data-filter="design" aria-pressed="false">本文设计 <span>3</span></button>
+        <div class="filters" aria-label="按研究层次筛选">
+          <button data-filter="all" aria-pressed="true">全部层次 <span>7</span></button>
+          <button data-filter="backbone" aria-pressed="false">一、主要模型 <span>1</span></button>
+          <button data-filter="organization" aria-pressed="false">二、组织数据的方式 <span>3</span></button>
+          <button data-filter="price" aria-pressed="false">三、价格侧参考与融合 <span>3</span></button>
         </div>
-        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索方法或论文" aria-label="搜索方法或论文"><button id="clear-search" aria-label="清空搜索" hidden>×</button></label>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索模块或论文" aria-label="搜索模块或论文"><button id="clear-search" aria-label="清空搜索" hidden>×</button></label>
       </div>
-      <p class="table-guide">中间三列介绍原论文。最后两行是本文做法。点击可看详情。</p>
+      <p class="table-guide">表格从上到下按“主要模型 → 组织数据的方式 → 价格侧参考与融合”排列；中间三列展示原论文的任务设定，点击可查看细节并定位原文。</p>
       <div class="table-scroll" tabindex="0" aria-label="方法对照表，小屏可横向滚动">
         <table class="method-table">
-          <caption class="sr-only">每行说明对应方法、论文、预测对象、提前多久预测、用了哪些输入、为什么借鉴及如何借鉴。</caption>
-          <colgroup><col class="col-method"><col class="col-paper"><col class="col-target"><col class="col-horizon"><col class="col-inputs"><col class="col-why"><col class="col-how"></colgroup>
-          <thead><tr><th scope="col">对应方法</th><th scope="col">论文怎样做 <span>点击对照原文</span></th><th scope="col">预测对象</th><th scope="col">提前多久预测</th><th scope="col">用了哪些输入</th><th scope="col">为什么借鉴 <span>对应本研究的问题</span></th><th scope="col">如何借鉴 <span>本研究的做法</span></th></tr></thead>
+          <caption class="sr-only">按主要模型、数据组织方式、价格侧参考与融合三层，逐行对照论文做法、预测对象、参考历史长度、输入字段、借鉴原因与如何借鉴。</caption>
+          <colgroup>
+            <col class="col-paper">
+            <col class="col-target">
+            <col class="col-history">
+            <col class="col-inputs">
+            <col class="col-why">
+            <col class="col-how">
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">论文做法 <span>模块与参考文献（点击读全文）</span></th>
+              <th scope="col">预测对象 <span>原论文任务</span></th>
+              <th scope="col">参考历史长度 <span>回看窗口与步长</span></th>
+              <th scope="col">输入字段 <span>送入模型的变量</span></th>
+              <th scope="col">借鉴原因 <span>论文效果与本研究需求</span></th>
+              <th scope="col">如何借鉴 <span>本研究具体落地</span></th>
+            </tr>
+          </thead>
           <tbody id="method-rows"></tbody>
         </table>
-        <div id="empty-state" hidden><strong>没有匹配的方法</strong><p>换一个关键词，或清空筛选。</p><button id="reset-filters">显示全部方法</button></div>
+        <div id="empty-state" hidden><strong>没有匹配的内容</strong><p>换一个关键词，或清空筛选。</p><button id="reset-filters">显示全部模块</button></div>
       </div>
-      <div class="table-foot"><span id="result-count" aria-live="polite">显示 7 / 7 个方法</span><span>点击论文看原文与翻译 · 点击方法看具体流程</span></div>
+      <div class="table-foot"><span id="result-count" aria-live="polite">显示 7 / 7 个模块</span><span>点击论文名阅读中英文全文 · 点击中间三列展开任务设置并定位原文</span></div>
     </section>
-    <footer>近期走势 + 作息规律 + 电价参照 → 未来一天的充电负荷</footer>
+    <footer>TimeXer 近期走势 ＋ 同小时/同星期作息历史 ＋ 电价工况检索 → 未来 24 小时充电负荷</footer>
   </main>
+
   <dialog id="paper-dialog" aria-labelledby="paper-dialog-title">
-    <header class="dialog-header"><div><span id="dialog-kicker">论文与当前方法</span><h2 id="paper-dialog-title"></h2></div><button class="close-button" data-close="paper-dialog" aria-label="关闭论文对照">×</button></header>
-    <div id="paper-switcher" class="paper-switcher" aria-label="切换对应文献"></div>
-    <div class="paper-comparison"><section id="source-pane" class="source-pane" aria-label="原论文与对应章节"></section><section id="ours-pane" class="ours-pane" aria-label="本研究的对应方法"></section></div>
+    <header class="dialog-header">
+      <div class="dialog-title-group">
+        <span id="dialog-kicker">论文全文与方法对照</span>
+        <h2 id="paper-dialog-title"></h2>
+      </div>
+      <div class="dialog-header-actions">
+        <div id="paper-switcher" class="paper-switcher" aria-label="切换对应文献"></div>
+        <button class="close-button" data-close="paper-dialog" aria-label="关闭论文对照">×</button>
+      </div>
+    </header>
+    <div class="paper-comparison">
+      <section id="source-pane" class="source-pane" aria-label="原论文全文阅读区"></section>
+      <section id="ours-pane" class="ours-pane" aria-label="本研究的对应方法"></section>
+    </div>
   </dialog>
-  <dialog id="term-dialog" aria-labelledby="term-title"><header><span>解释</span><button class="close-button" data-close="term-dialog" aria-label="关闭名词解释">×</button></header><h2 id="term-title"></h2><div id="term-content"></div></dialog>
+
+  <dialog id="term-dialog" aria-labelledby="term-title">
+    <header><span>解释</span><button class="close-button" data-close="term-dialog" aria-label="关闭名词解释">×</button></header>
+    <h2 id="term-title"></h2>
+    <div id="term-content"></div>
+  </dialog>
+
   <dialog id="paper-fact-dialog" aria-labelledby="paper-fact-title">
-    <header class="dialog-header"><div><span id="paper-fact-kicker">原论文的预测任务</span><h2 id="paper-fact-title"></h2></div><button class="close-button" data-close="paper-fact-dialog" aria-label="关闭论文任务说明">×</button></header>
+    <header class="dialog-header">
+      <div><span id="paper-fact-kicker">原论文任务设定</span><h2 id="paper-fact-title"></h2></div>
+      <button class="close-button" data-close="paper-fact-dialog" aria-label="关闭论文任务说明">×</button>
+    </header>
     <nav id="paper-fact-tabs" class="paper-fact-tabs" aria-label="论文任务信息"></nav>
     <div id="paper-fact-content"></div>
   </dialog>
