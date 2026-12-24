@@ -15,13 +15,13 @@
   const paperButton = (m,id,label,cls='paper-link') => '<button class="'+cls+'" data-method-paper="'+m.id+':'+id+'">'+esc(label || papers[id].short)+(cls==='paper-link'?'<span>↗</span>':'')+'</button>';
 
   const groupMeta = {
-    backbone: {label:'一、主要模型', desc:'决定连续时间序列与外生变量的骨干编码结构'},
-    organization: {label:'二、组织数据的方式', desc:'围绕目标小时显式对齐日周期、周周期与已知输入边界'},
-    price: {label:'三、价格侧参考与融合', desc:'解决分时电价调整后的同钟点失配，并融合双路径预测'}
+    backbone: {label:'一、主要模型', desc:'近期走势与外生变量主干'},
+    organization: {label:'二、组织数据的方式', desc:'日周期、周周期与输入因果边界'},
+    price: {label:'三、价格侧参考与融合', desc:'按电价工况找历史与双路径融合'}
   };
   const groupOrder = ['backbone', 'organization', 'price'];
   const taskKeys = ['target', 'history', 'inputs'];
-  const factLabels = {target:'预测对象', history:'参考历史长度', horizon:'预测跨度', inputs:'输入字段', baselines:'对比模型'};
+  const factLabels = {target:'预测对象', history:'参考历史', horizon:'预测跨度', inputs:'输入字段', baselines:'对比模型'};
 
   const searchIndex = m => [
     m.name, m.role, m.why, m.how, m.badge, m.example, m.sectionTitle || '',
@@ -32,7 +32,7 @@
   function taskCells(m) {
     return taskKeys.map(key => '<td class="task-cell">' + (
       m.primary
-        ? '<button class="table-fact" data-table-fact="'+m.id+':'+key+'" aria-haspopup="dialog"><span>'+esc(window.PAPER_PROFILES[m.primary][key].summary)+'</span><small>详情与原文 ↗</small></button>'
+        ? '<button class="table-fact" data-table-fact="'+m.id+':'+key+'" aria-haspopup="dialog"><span>'+esc(window.PAPER_PROFILES[m.primary][key].summary)+'</span></button>'
         : '<div class="task-value">'+esc(m.task[key])+'</div>'
     ) + '</td>').join('');
   }
@@ -52,12 +52,11 @@
           ? '<div class="row-head"><span class="row-no">'+m.number+'</span><button class="method-name" data-method="'+m.id+'">'+esc(m.name)+'</button></div>' +
             '<div class="paper-ref-line">' + paperButton(m, m.primary, m.paperLabel) + '<span class="paper-venue">'+esc(p.venue)+' · '+p.year+'</span></div>' +
             '<p class="paper-action">'+esc(window.METHOD_LESSONS[m.primary].sourceLine)+'</p>' +
-            '<button class="paper-section source-section-link" data-method-paper="'+m.id+':'+m.primary+'">阅读全文与借鉴段落 ↗</button>' +
-            (m.refs.length > 1 ? '<div class="paper-extra"><span>延伸文献</span>'+m.refs.slice(1).map(r => paperButton(m, r.id, null, 'secondary-paper')).join('')+'</div>' : '')
+            (m.refs.length > 1 ? '<div class="paper-extra"><span>延伸</span>'+m.refs.slice(1).map(r => paperButton(m, r.id, null, 'secondary-paper')).join('')+'</div>' : '')
           : '<div class="row-head"><span class="row-no">'+m.number+'</span><button class="method-name own" data-method="'+m.id+'">'+esc(m.name)+'</button></div>' +
-            '<div class="own-paper-label">本文自主设计</div>' +
+            '<div class="own-paper-label">本文设计</div>' +
             '<p class="own-paper-context">'+esc(m.ownContext)+'</p>' +
-            '<button class="own-detail" data-method="'+m.id+'">查看结构图与步骤 ↗</button>';
+            '<button class="own-detail" data-method="'+m.id+'">查看结构图 ↗</button>';
 
         htmlParts.push(
           '<tr id="method-'+m.id+'" data-row="'+m.id+'" data-group="'+m.group+'">' +
@@ -119,19 +118,25 @@
       '</div>';
   }
 
-  function paperFactChips(profile) {
-    const chipKeys = ['target', 'history', 'horizon', 'inputs', 'baselines'];
-    return '<div class="paper-fact-bar" aria-label="原论文任务要点">' +
-      '<span class="fact-bar-label">论文设定</span>' +
-      chipKeys.map(key => '<button class="fact-chip" data-paper-fact="'+key+'" aria-haspopup="dialog">'+esc(factLabels[key])+' ↗</button>').join('') +
-      '</div>';
+  // Open-by-default compact paper settings strip (4 core items in one glance, click any item for full details + locate in text)
+  function paperSettingsStrip(profile) {
+    const keys = ['target', 'history', 'horizon', 'inputs'];
+    return '<div class="paper-settings-strip" aria-label="原论文基础设定">' +
+      keys.map(key =>
+        '<button class="setting-item" data-paper-fact="'+key+'" aria-haspopup="dialog" title="点击查看详细设定并定位原文">' +
+          '<span>'+esc(factLabels[key])+'</span>' +
+          '<strong>'+esc(profile[key].summary)+'</strong>' +
+        '</button>'
+      ).join('') +
+      '<button class="setting-more" data-paper-fact="baselines" aria-haspopup="dialog" title="查看原论文对比模型">对比模型 ↗</button>' +
+    '</div>';
   }
 
   function openPaperFact(key) {
     const p = papers[state.paper], profile = window.PAPER_PROFILES[state.paper], fact = profile[key];
     if (!fact) return;
     state.fact = key;
-    $('#paper-fact-kicker').textContent = p.short + ' · 原论文任务设定';
+    $('#paper-fact-kicker').textContent = p.short + ' · 原论文基础设定';
     $('#paper-fact-title').textContent = factLabels[key];
     $('#paper-fact-tabs').innerHTML = Object.entries(factLabels).map(([id, label]) =>
       '<button data-paper-fact="'+id+'" aria-pressed="'+(id === key)+'">'+label+'</button>'
@@ -152,6 +157,41 @@
     $('#term-title').textContent = '期刊影响因子 ' + metric.value + '（' + metric.year + '）';
     $('#term-content').innerHTML = '<p>'+esc(p.venue)+'</p><div class="example">'+metric.year+' 年期刊影响因子（JIF） · '+metric.releaseYear+' 年发布</div><p class="detail">反映该期刊前两年论文在统计年的平均被引次数。</p><a class="metric-source" href="'+esc(metric.source)+'" target="_blank" rel="noopener noreferrer">'+esc(metric.sourceLabel)+' ↗</a>';
     openDialog('term-dialog');
+  }
+
+  // Plain-language visual logic modal for highlighted passages or figures in the paper
+  function openLogicExplainer(paperId, targetId=null, figureContext=null) {
+    const p = papers[paperId];
+    if (!p) return;
+    const map = (window.PASSAGE_EXPLAINERS && window.PASSAGE_EXPLAINERS[paperId]) || {};
+    const exp = (targetId && map[targetId]) || Object.values(map)[0];
+    if (!exp) return;
+
+    const m = methodById[state.method];
+    const visual = (m && m.primary === paperId && window.METHOD_VISUALS[m.id]) ? window.METHOD_VISUALS[m.id] : null;
+    const imgHtml = figureContext && figureContext.imgSrc
+      ? '<div class="logic-fig-preview"><img src="'+esc(figureContext.imgSrc)+'" alt="'+esc(figureContext.caption || p.short)+'"><p>'+esc(figureContext.caption || '原论文配图')+'</p></div>'
+      : '';
+
+    $('#logic-kicker').textContent = p.short + ' · ' + (figureContext ? '配图与对应方法逻辑' : exp.badge);
+    $('#logic-title').textContent = exp.title;
+    $('#logic-content').innerHTML =
+      '<div class="logic-tldr"><strong>核心直觉</strong><p>'+esc(exp.tldr)+'</p></div>' +
+      imgHtml +
+      '<div class="logic-flow-section"><h4>三步看懂方法逻辑</h4><ol class="logic-steps">' +
+        exp.steps.map(([head, desc], i) =>
+          '<li><span class="logic-step-no">'+(i+1)+'</span><div><strong>'+esc(head)+'</strong><p>'+esc(desc)+'</p></div></li>'
+        ).join('') +
+      '</ol></div>' +
+      (exp.jargon && exp.jargon.length
+        ? '<div class="logic-jargon"><h4>文中专业词白话翻译</h4><dl>' +
+            exp.jargon.map(([term, plain]) => '<div class="jargon-row"><dt>'+esc(term)+'</dt><dd>'+esc(plain)+'</dd></div>').join('') +
+          '</dl></div>'
+        : '') +
+      '<div class="logic-ours"><strong>落到本研究里怎么用</strong><p>'+esc(exp.ours)+'</p></div>' +
+      (visual ? '<details class="logic-svg-detail"><summary>查看本研究模块结构示意</summary><div class="visual-board">'+visual.svg+'</div></details>' : '');
+
+    openDialog('logic-dialog');
   }
 
   function showFactSource(id) {
@@ -193,6 +233,41 @@
     scrollReaderTo(id, 28);
   }
 
+  // Enhance highlighted passages and paper figures inside reader so teachers can click them for a plain-language logic modal
+  function decorateReaderInteractive(paperId) {
+    const root = $('#reader-document');
+    if (!root) return;
+    const map = (window.PASSAGE_EXPLAINERS && window.PASSAGE_EXPLAINERS[paperId]) || {};
+    $$('#reader-document .borrowed-passage').forEach(el => {
+      if (!map[el.id]) return;
+      el.classList.add('clickable-passage');
+      el.setAttribute('title', '点击展开本段白话逻辑拆解');
+      if (!el.querySelector('.passage-explain-btn')) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'passage-explain-btn';
+        btn.dataset.explainPassage = paperId + ':' + el.id;
+        btn.textContent = '白话逻辑拆解 ↗';
+        el.appendChild(btn);
+      }
+    });
+    // Make paper figures/images clickable to open logic modal with figure preview
+    $$('#reader-document figure').forEach(fig => {
+      const img = fig.querySelector('img');
+      if (!img) return;
+      fig.classList.add('clickable-figure');
+      img.setAttribute('title', '点击查看本图对应的方法逻辑拆解');
+      if (!fig.querySelector('.figure-explain-hint')) {
+        const hint = document.createElement('button');
+        hint.type = 'button';
+        hint.className = 'figure-explain-hint';
+        hint.dataset.explainFigure = paperId;
+        hint.textContent = '点击图片查看方法逻辑拆解 ↗';
+        fig.appendChild(hint);
+      }
+    });
+  }
+
   async function renderSource(position=null) {
     const m = methodById[state.method], p = papers[state.paper], revision = ++sourceRevision;
     if (!p) { renderDesign(m); return; }
@@ -216,21 +291,23 @@
             '<div class="paper-title-main"><h3>'+esc(p.title)+'</h3><span class="source-meta">'+esc(p.authors)+'</span></div>' +
             '<div class="paper-title-side">' + publicationBadges(p, profile) + '<a class="external-link" href="'+esc(data.pdf || data.source)+'" target="_blank" rel="noopener noreferrer">'+(isAbstract ? '论文出处' : '原版PDF')+' ↗</a></div>' +
           '</div>' +
+          paperSettingsStrip(profile) +
           '<div class="reader-toolbar-line">' +
             '<div class="reader-language"><button data-source-view="en" aria-pressed="'+(!zh)+'">'+(isAbstract ? '摘要原文' : '原文全文')+'</button><button data-source-view="zh" aria-pressed="'+zh+'">'+(isAbstract ? '摘要中文' : '全文中文')+'</button></div>' +
             '<div class="reader-targets-inline"><span>借鉴处</span>' + targets.map((t, i) => '<button data-highlight="'+esc(t.id)+'" aria-pressed="'+(t.id === state.anchor)+'">'+(targets.length > 1 ? (i + 1) + ' · ' : '')+esc(t.label)+'</button>').join('') + '</div>' +
+            '<button class="logic-trigger-btn" data-explain-passage="'+esc(state.paper)+':'+esc(state.anchor || '')+'">本段白话逻辑 ↗</button>' +
             '<div class="reader-nav-right">' +
               '<label class="chapter-select"><span class="sr-only">论文目录</span><select id="reader-toc" aria-label="论文目录"><option value="">目录跳转</option>'+options+'</select></label>' +
               '<button class="reader-start" data-reader-start>顶部 ↑</button>' +
             '</div>' +
           '</div>' +
-          paperFactChips(profile) +
         '</div>' +
         '<div class="reader-scroll" id="reader-scroll" tabindex="0" aria-label="'+(zh ? '中文全文阅读区' : '原文全文阅读区')+'">' +
           '<div class="reader-document" id="reader-document" lang="'+(zh ? 'zh-CN' : 'en')+'">'+data[state.view]+'</div>' +
         '</div>' +
-        '<div class="reader-foot"><span>'+(zh ? (isAbstract ? '摘要中文译文' : '全文中文翻译（高亮段已校对）') : '原论文正文（中英文按段落对齐）')+'</span><span>'+(isAbstract ? '公开摘要来源' : '图表、公式与参考文献完整保留')+'</span></div>';
+        '<div class="reader-foot"><span>'+(zh ? (isAbstract ? '摘要中文译文' : '点击黄色借鉴段落或文中配图，可弹窗查看白话方法逻辑') : '点击黄色借鉴段落或文中配图，可弹窗查看白话方法逻辑')+'</span><span>'+(isAbstract ? '公开摘要来源' : '图表、公式与参考文献完整保留')+'</span></div>';
 
+      decorateReaderInteractive(state.paper);
       $$('.borrowed-passage').forEach(e => e.classList.toggle('passage-active', e.id === state.anchor));
       if (state.evidence && readerNode(state.evidence)) readerNode(state.evidence).classList.add('fact-evidence');
       if (position && readerNode(position.id)) scrollReaderTo(position.id, position.offset);
@@ -313,31 +390,73 @@
   document.addEventListener('click', e => {
     const a = e.target.closest('#reader-document a[href^="#"]');
     if (a) { e.preventDefault(); scrollReaderTo(a.getAttribute('href').slice(1)); return; }
-    const b = e.target.closest('button'); if (!b) return;
-    const d = b.dataset;
-    if ('filter' in d) { state.filter = d.filter; renderTable(); }
-    if ('methodPaper' in d) { const [m, p] = d.methodPaper.split(':'); openMethod(m, p); }
-    if ('method' in d) openMethod(d.method);
-    if ('tableFact' in d) {
-      const [m, key] = d.tableFact.split(':');
-      openMethod(m).then(() => { if (state.method === m && $('#paper-dialog').open) openPaperFact(key); });
+
+    // Clicking a button takes priority
+    const b = e.target.closest('button');
+    if (b) {
+      const d = b.dataset;
+      if ('explainPassage' in d) {
+        const [pid, tid] = d.explainPassage.split(':');
+        openLogicExplainer(pid || state.paper, tid || state.anchor);
+        return;
+      }
+      if ('explainFigure' in d) {
+        const fig = b.closest('figure');
+        const img = fig && fig.querySelector('img');
+        const cap = fig && fig.querySelector('figcaption');
+        openLogicExplainer(d.explainFigure || state.paper, state.anchor, {
+          imgSrc: img ? img.getAttribute('src') : null,
+          caption: cap ? cap.textContent.trim().slice(0, 180) : ''
+        });
+        return;
+      }
+      if ('filter' in d) { state.filter = d.filter; renderTable(); }
+      if ('methodPaper' in d) { const [m, p] = d.methodPaper.split(':'); openMethod(m, p); }
+      if ('method' in d) openMethod(d.method);
+      if ('tableFact' in d) {
+        const [m, key] = d.tableFact.split(':');
+        openMethod(m).then(() => { if (state.method === m && $('#paper-dialog').open) openPaperFact(key); });
+      }
+      if ('switchPaper' in d) { state.paper = d.switchPaper; state.view = 'en'; state.anchor = null; state.evidence = null; renderReader(); }
+      if ('paperFact' in d) openPaperFact(d.paperFact);
+      if ('paperMetric' in d) openPaperMetric();
+      if ('factSource' in d) showFactSource(d.factSource);
+      if ('sourceView' in d) {
+        if (d.sourceView === state.view) return;
+        const position = captureReadingPosition(); state.view = d.sourceView; renderSource(position);
+      }
+      if ('highlight' in d) {
+        focusPassage(d.highlight);
+        const btn = $('.logic-trigger-btn');
+        if (btn) btn.dataset.explainPassage = state.paper + ':' + d.highlight;
+      }
+      if ('readerStart' in d) $('#reader-scroll').scrollTop = 0;
+      if ('term' in d) openTerm(d.term);
+      if ('close' in d) $('#' + d.close).close();
+      if ('jump' in d) jumpToRow(d.jump);
+      if ('backRow' in d) { $('#paper-dialog').close(); jumpToRow(d.backRow); }
+      if (b.id === 'clear-search') { state.search = ''; $('#search').value = ''; renderTable(); $('#search').focus(); }
+      if (b.id === 'reset-filters') resetFilters();
+      return;
     }
-    if ('switchPaper' in d) { state.paper = d.switchPaper; state.view = 'en'; state.anchor = null; state.evidence = null; renderReader(); }
-    if ('paperFact' in d) openPaperFact(d.paperFact);
-    if ('paperMetric' in d) openPaperMetric();
-    if ('factSource' in d) showFactSource(d.factSource);
-    if ('sourceView' in d) {
-      if (d.sourceView === state.view) return;
-      const position = captureReadingPosition(); state.view = d.sourceView; renderSource(position);
+
+    // Clicking anywhere inside a highlighted borrowed passage opens the plain-language logic modal (unless selecting text)
+    if (window.getSelection && window.getSelection().toString().trim()) return;
+    const passage = e.target.closest('#reader-document .borrowed-passage.clickable-passage');
+    if (passage) {
+      openLogicExplainer(state.paper, passage.id);
+      return;
     }
-    if ('highlight' in d) focusPassage(d.highlight);
-    if ('readerStart' in d) $('#reader-scroll').scrollTop = 0;
-    if ('term' in d) openTerm(d.term);
-    if ('close' in d) $('#' + d.close).close();
-    if ('jump' in d) jumpToRow(d.jump);
-    if ('backRow' in d) { $('#paper-dialog').close(); jumpToRow(d.backRow); }
-    if (b.id === 'clear-search') { state.search = ''; $('#search').value = ''; renderTable(); $('#search').focus(); }
-    if (b.id === 'reset-filters') resetFilters();
+    // Clicking an image inside a paper figure opens the logic modal with figure preview
+    const figImg = e.target.closest('#reader-document figure img');
+    if (figImg) {
+      const fig = figImg.closest('figure');
+      const cap = fig && fig.querySelector('figcaption');
+      openLogicExplainer(state.paper, state.anchor, {
+        imgSrc: figImg.getAttribute('src'),
+        caption: cap ? cap.textContent.trim().slice(0, 180) : ''
+      });
+    }
   });
 
   document.addEventListener('change', e => { if (e.target.id === 'reader-toc' && e.target.value) scrollReaderTo(e.target.value); });

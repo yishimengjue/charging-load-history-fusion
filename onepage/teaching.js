@@ -3,7 +3,7 @@
 window.METHOD_LESSONS = {
   timexer: {
     scope: '主预测骨干',
-    sourceLine: '把目标曲线按片段编码，再通过全局单元与外生变量做交叉注意力交互。',
+    sourceLine: '目标曲线分片编码 ＋ 全局单元对接外生变量。',
     question: '既要读懂最近一周的连续负荷趋势，又要让外生电价、日历参与建模。',
     original: {
       title: 'TimeXer 原论文做法',
@@ -30,7 +30,7 @@ window.METHOD_LESSONS = {
   },
   lstnet: {
     scope: '日周期历史组织',
-    sourceLine: '用跳跃循环连接把相邻周期的同一钟点连起来，与近期分支互补。',
+    sourceLine: '跨天跳跃连接同一钟点，与近期走势互补。',
     question: '预测明天中午 12 点，需要直接看到前几天中午 12 点的充电规律。',
     original: {
       title: 'LSTNet 原论文做法',
@@ -78,7 +78,7 @@ window.METHOD_LESSONS = {
   },
   amara: {
     scope: '周周期历史组织',
-    sourceLine: '在真实公共充电站数据上，取过去 9 个同星期、同时刻观测即可构成强基准。',
+    sourceLine: '取过去 9 个同星期同时刻负荷构成强基线。',
     question: '充电站的工作日与周末差异明显，近 7 天里只有一个同星期点不够稳。',
     original: {
       title: 'Amara-Ouali 等原论文做法',
@@ -102,7 +102,7 @@ window.METHOD_LESSONS = {
   },
   tft: {
     scope: '输入角色划分',
-    sourceLine: '将多步预测输入明确划分为过去观测、未来已知变量与静态属性三类。',
+    sourceLine: '区分过去观测、未来已知与静态属性三类输入。',
     question: '明天的充电负荷尚未发生，但星期、时刻和已公布的电价表在起报时已经确定。',
     original: {
       title: 'TFT 原论文做法',
@@ -156,7 +156,7 @@ window.METHOD_LESSONS = {
   },
   xmatch: {
     scope: '按条件检索历史',
-    sourceLine: '利用已知的未来外生条件，从历史库中匹配相近外生模式及其对应的目标响应。',
+    sourceLine: '按未来外部条件从历史库匹配相似响应模式。',
     question: '当调价把中午从高价变为低谷，过去中午的历史不再可比，该去哪里找参照？',
     original: {
       title: 'XMatch 原论文做法',

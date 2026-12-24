@@ -223,4 +223,92 @@ body{font-size:16px;-webkit-font-smoothing:auto}
   .overview-flow{padding:15px}
   .overview-head h2{font-size:18px}
 }
+/* v7 refinements: open paper settings strip, clickable passage/figure logic modal, leaner main table. */
+.overview-flow{padding:16px 20px 16px;margin-bottom:18px}
+.overview-head h2{font-size:19px;margin-bottom:6px}
+.overview-head p{font-size:14px;line-height:1.7}
+.arch-flow{margin-top:12px}
+.arch-col{padding:10px;gap:8px}
+.arch-card{padding:9px 11px}
+.arch-branch{padding:9px 10px;gap:7px}
+.arch-step{padding:7px 8px}
+
+.method-table td{padding:16px 13px;font-size:15px;line-height:1.72}
+.method-table th{padding:13px 13px;font-size:15px}
+.method-table .col-paper{width:21%}
+.method-table .col-target{width:12%}
+.method-table .col-history{width:13%}
+.method-table .col-inputs{width:14%}
+.method-table .col-why{width:22%}
+.method-table .col-how{width:18%}
+.method-table .paper-action{margin:4px 0 0;font-size:13.5px;color:#3d5368;line-height:1.62}
+.table-fact{font-size:15px;line-height:1.68;padding:4px 6px;margin:-4px -6px;width:calc(100% + 12px);border-radius:5px;transition:background .12s}
+.table-fact:hover{background:#eef5fb}
+.table-fact span{display:block}
+.task-value{font-size:15px;line-height:1.68}
+.cell-copy{line-height:1.72}
+.mini-flow{margin-top:8px;font-size:12px}
+
+/* Open-by-default compact paper settings strip inside paper reader */
+.paper-settings-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:0;margin:6px 0;border:1px solid #d9e4ee;border-radius:5px;background:white;overflow:hidden}
+.setting-item{text-align:left;padding:6px 9px;min-width:0;transition:background .12s}
+.setting-item+.setting-item,.setting-more{border-left:1px solid #e3ebf2}
+.setting-item:hover,.setting-more:hover{background:#eef5fb}
+.setting-item>span{display:block;font-size:11px;color:#546c82;line-height:1.35;margin-bottom:2px}
+.setting-item>strong{display:block;font-size:12.5px;font-weight:600;color:#1f3b54;line-height:1.45;overflow-wrap:anywhere}
+.setting-more{padding:6px 10px;font-size:12px;color:#215480;white-space:nowrap;background:#f7fafd;font-weight:500}
+
+/* Logic explainer trigger button in reader toolbar & inside highlighted passages / figures */
+.logic-trigger-btn{font-size:12.5px;font-weight:600;color:#1f5d45;background:#ebf6f0;border:1px solid #b9dcc8;border-radius:4px;padding:3px 10px;white-space:nowrap}
+.logic-trigger-btn:hover{background:#ddf0e5;border-color:#7bb898}
+.borrowed-passage.clickable-passage{cursor:pointer;transition:background .15s,box-shadow .15s}
+.borrowed-passage.clickable-passage:hover{background:#fff3cf;box-shadow:0 0 0 2px #dfb95a88}
+.passage-explain-btn{display:flex;width:fit-content;align-items:center;margin-top:12px;padding:5px 12px;border-radius:4px;font:600 13px/1.4 var(--sans);color:#1f5d45;background:#eef8f2;border:1px solid #b8dbc6}
+.passage-explain-btn:hover{background:#ddf1e5}
+.reader-document figure.clickable-figure{position:relative;transition:border-color .15s,background .15s}
+.reader-document figure.clickable-figure:hover{border-color:#79a7cb;background:#f8fbfe}
+.reader-document figure.clickable-figure img{cursor:pointer}
+.figure-explain-hint{display:inline-flex;align-items:center;margin-top:8px;padding:4px 10px;border-radius:4px;font:600 12px/1.5 var(--sans);color:#1f5480;background:#eef5fc;border:1px solid #c6dbee}
+.figure-explain-hint:hover{background:#e1eef9}
+
+/* Plain-language logic breakdown modal */
+#logic-dialog{width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 36px);padding:0;overflow:auto;border-radius:9px}
+#logic-dialog .dialog-header{position:sticky;top:0;background:white;z-index:2;padding:14px 22px;border-bottom:1px solid var(--line)}
+#logic-dialog .dialog-header>div>span{font-size:12px;color:#245f48;font-weight:600;margin-bottom:4px}
+#logic-dialog .dialog-header h2{font-size:18px;line-height:1.45;color:#1b3246}
+#logic-content{padding:18px 22px 24px;display:grid;gap:16px}
+.logic-tldr{background:#f0f6fc;border:1px solid #cfe0f0;border-left:4px solid #245b88;border-radius:6px;padding:13px 15px}
+.logic-tldr strong{display:block;font-size:12px;color:#204f78;margin-bottom:4px;letter-spacing:.03em}
+.logic-tldr p{font-size:15.5px;line-height:1.75;color:#1f3447;font-weight:500}
+.logic-fig-preview{border:1px solid #dfe7ef;border-radius:6px;padding:10px;background:#fafcfe;text-align:center}
+.logic-fig-preview img{max-width:100%;max-height:260px;object-fit:contain;display:block;margin:0 auto 8px}
+.logic-fig-preview p{font-size:12.5px;color:#4f6579;line-height:1.6}
+.logic-flow-section h4,.logic-jargon h4{font-size:14px;font-weight:700;color:#23435f;margin:0 0 10px}
+.logic-steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.logic-steps li{display:flex;gap:12px;align-items:flex-start;padding:11px 13px;border:1px solid #dce6ef;border-radius:6px;background:white}
+.logic-step-no{width:24px;height:24px;border-radius:50%;background:#e7f1fa;color:#204f78;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.logic-steps strong{display:block;font-size:15px;color:#1c3b57;margin-bottom:3px}
+.logic-steps p{font-size:14.5px;line-height:1.7;color:#334a5e}
+.logic-jargon dl{margin:0;display:grid;gap:8px}
+.jargon-row{display:grid;grid-template-columns:185px 1fr;gap:12px;padding:10px 12px;border-radius:6px;background:#f8fafc;border:1px solid #e3eaf1;align-items:baseline}
+.jargon-row dt{font-size:14px;font-weight:600;color:#204f78}
+.jargon-row dd{margin:0;font-size:14px;line-height:1.7;color:#2e4356}
+.logic-ours{background:#eef8f2;border:1px solid #c7e2d2;border-left:4px solid #246a4f;border-radius:6px;padding:12px 15px}
+.logic-ours strong{display:block;font-size:12px;color:#1e5d44;margin-bottom:4px}
+.logic-ours p{font-size:14.5px;line-height:1.75;color:#204234}
+.logic-svg-detail{border-top:1px solid #e2eaf0;padding-top:10px}
+.logic-svg-detail summary{cursor:pointer;font-size:13.5px;color:#215480;font-weight:500}
+.logic-svg-detail .visual-board{margin-top:10px}
+
+@media(max-width:1100px){
+  .paper-settings-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .setting-item:nth-child(3){border-left:0}
+  .setting-item:nth-child(n+3),.setting-more{border-top:1px solid #e3ebf2}
+  .setting-more{grid-column:1/-1;border-left:0;text-align:center}
+}
+@media(max-width:620px){
+  .jargon-row{grid-template-columns:1fr;gap:4px}
+  #logic-content{padding:14px 16px 20px}
+  .setting-item{padding:5px 7px}
+}
 @media print{.sidebar,.topbar,.table-toolbar,.table-foot,footer,.method-role,.paper-extra,dialog{display:none!important}main{margin:0;padding:0}.table-panel,.task-summary{border-color:#ccc}table,.method-table{min-width:0}td,.method-table td{font-size:9px;padding:8px}.method-name{font-size:12px}.page-heading{margin-bottom:12px}.count-badge{border:0}.task-summary{margin-bottom:12px}.mini-flow{font-size:9px}.term{border:0;color:inherit}tbody tr{break-inside:avoid}}
