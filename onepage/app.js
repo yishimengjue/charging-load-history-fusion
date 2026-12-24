@@ -234,11 +234,86 @@
   }
 
   // Enhance highlighted passages and paper figures inside reader so teachers can click them for a plain-language logic modal
+  function highlightKeySentences(container, phrases) {
+    if (!container || !phrases || !phrases.length) return;
+    for (const phrase of phrases) {
+      if (!phrase) continue;
+      // Walk text nodes inside container (excluding math annotations & our own buttons)
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          const p = node.parentElement;
+          if (!p || p.closest('button, annotation, mark.borrowed-sentence')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      const textNodes = [];
+      let n;
+      while ((n = walker.nextNode())) textNodes.push(n);
+
+      // Build normalized text map to match cleanly even across newlines/multiple spaces or inline tags
+      let combined = '';
+      const segments = [];
+      for (const node of textNodes) {
+        const raw = node.nodeValue;
+        for (let i = 0; i < raw.length; i++) {
+          const ch = raw[i];
+          const isSpace = /\s/.test(ch);
+          if (isSpace) {
+            if (combined.length && combined[combined.length - 1] !== ' ') {
+              combined += ' ';
+              segments.push({node, index: i});
+            }
+          } else {
+            combined += ch;
+            segments.push({node, index: i});
+          }
+        }
+      }
+      const normPhrase = phrase.replace(/\s+/g, ' ').trim();
+      const startPos = combined.indexOf(normPhrase);
+      if (startPos === -1) continue;
+      const endPos = startPos + normPhrase.length - 1;
+      const startSeg = segments[startPos];
+      const endSeg = segments[endPos];
+      if (!startSeg || !endSeg) continue;
+
+      // Wrap each affected text node slice individually so we never break inline tags like <em> or <math>
+      const slices = new Map();
+      for (let k = startPos; k <= endPos; k++) {
+        const seg = segments[k];
+        const prev = slices.get(seg.node);
+        if (!prev) slices.set(seg.node, {start: seg.index, end: seg.index + 1});
+        else {
+          if (seg.index < prev.start) prev.start = seg.index;
+          if (seg.index + 1 > prev.end) prev.end = seg.index + 1;
+        }
+      }
+      for (const [node, range] of slices.entries()) {
+        const val = node.nodeValue;
+        const before = val.slice(0, range.start);
+        const mid = val.slice(range.start, range.end);
+        const after = val.slice(range.end);
+        const frag = document.createDocumentFragment();
+        if (before) frag.appendChild(document.createTextNode(before));
+        const mark = document.createElement('mark');
+        mark.className = 'borrowed-sentence';
+        mark.textContent = mid;
+        frag.appendChild(mark);
+        if (after) frag.appendChild(document.createTextNode(after));
+        node.parentNode.replaceChild(frag, node);
+      }
+    }
+  }
+
   function decorateReaderInteractive(paperId) {
     const root = $('#reader-document');
     if (!root) return;
     const map = (window.PASSAGE_EXPLAINERS && window.PASSAGE_EXPLAINERS[paperId]) || {};
+    const sentMap = (window.SENTENCE_HIGHLIGHTS && window.SENTENCE_HIGHLIGHTS[paperId]) || {};
     $$('#reader-document .borrowed-passage').forEach(el => {
+      const phrases = sentMap[el.id] && sentMap[el.id][state.view];
+      if (phrases) highlightKeySentences(el, phrases);
       if (!map[el.id]) return;
       el.classList.add('clickable-passage');
       el.setAttribute('title', '点击展开本段白话逻辑拆解');
@@ -291,6 +366,7 @@
             '<div class="paper-title-main"><h3>'+esc(p.title)+'</h3><span class="source-meta">'+esc(p.authors)+'</span></div>' +
             '<div class="paper-title-side">' + publicationBadges(p, profile) + '<a class="external-link" href="'+esc(data.pdf || data.source)+'" target="_blank" rel="noopener noreferrer">'+(isAbstract ? '论文出处' : '原版PDF')+' ↗</a></div>' +
           '</div>' +
+          (p.brief ? '<p class="paper-brief"><span>论文简介</span>'+esc(p.brief)+'</p>' : '') +
           paperSettingsStrip(profile) +
           '<div class="reader-toolbar-line">' +
             '<div class="reader-language"><button data-source-view="en" aria-pressed="'+(!zh)+'">'+(isAbstract ? '摘要原文' : '原文全文')+'</button><button data-source-view="zh" aria-pressed="'+zh+'">'+(isAbstract ? '摘要中文' : '全文中文')+'</button></div>' +

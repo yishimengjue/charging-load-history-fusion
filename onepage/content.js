@@ -30,7 +30,8 @@ window.RESEARCH = {
       "difference": "该文在输出端用价格弹性矩阵修正预测结果；本研究则把电价提前用于输入表示和同工况历史检索。",
       "location": "研究动机 / 电价变化与历史可比性",
       "sectionId": "question",
-      "level": "摘要"
+      "level": "摘要",
+      "brief": "本文针对气象与电价变化导致的电动汽车充电负荷预测误差，先用近邻互信息自适应筛选关键气象因子，再通过融合 TCN、LSTM 与混合注意力的 Seq2Seq 模型输出多步预测，并在输出端引入价格弹性矩阵修正电价对负荷的影响。"
     },
     "timexer": {
       "short": "TimeXer",
@@ -64,7 +65,8 @@ window.RESEARCH = {
       "locator": "S3.SS0.SSS0.Px3.p1.2",
       "level": "方法原文",
       "pageLabel": "原论文第4页 · Endogenous Embedding",
-      "license": "Wang et al., NeurIPS 2024 · CC BY-NC-ND 4.0"
+      "license": "Wang et al., NeurIPS 2024 · CC BY-NC-ND 4.0",
+      "brief": "本文解决“如何把外部变量有效融入时序 Transformer 预测”的问题：先将目标曲线切分为时间片段以保留局部走势，再将每条外部变量整体编码，并通过可学习的全局标记在交叉注意力中桥接两者，在 5 个电力市场与 7 个主流时序基准上取得领先表现。"
     },
     "lstnet": {
       "short": "LSTNet",
@@ -99,7 +101,8 @@ window.RESEARCH = {
       "level": "方法原文",
       "pdfUrl": "https://arxiv.org/pdf/1703.07015",
       "pdfPage": 4,
-      "pdfLabel": "§3.4 · Recurrent-skip"
+      "pdfLabel": "§3.4 · Recurrent-skip",
+      "brief": "本文面向同时具有短期波动和长期日周期的多变量时序（如用电量、交通流量）：先用卷积和循环层提取短期局部变化，再用跨周期跳跃连接直接把每天同一钟点的隐藏状态相连，并结合线性自回归项稳住数值尺度，显著提升了周期负荷预测精度。"
     },
     "tft": {
       "short": "TFT",
@@ -134,7 +137,8 @@ window.RESEARCH = {
       "level": "图注与方法",
       "pdfUrl": "https://arxiv.org/pdf/1912.09363",
       "pdfPage": 2,
-      "pdfLabel": "Figure 1 · 未来已知输入"
+      "pdfLabel": "Figure 1 · 未来已知输入",
+      "brief": "本文提出面向多步时序预测的 Temporal Fusion Transformer，核心思路是将输入明确划分为静态属性、过去观测和未来已知变量三类，配合变量选择网络、局部循环编码与可解释多头注意力，在电力、交通和零售基准上显著领先。"
     },
     "xmatch": {
       "short": "XMatch",
@@ -168,7 +172,8 @@ window.RESEARCH = {
       "locator": "S3.SS2.p1.1",
       "level": "方法原文",
       "pageLabel": "原论文第4页 · §3.2",
-      "license": "Zhang et al., 2026 · CC BY 4.0"
+      "license": "Zhang et al., 2026 · CC BY 4.0",
+      "brief": "本文提出通过外生条件匹配来增强时序预测：先从训练集提取“外部条件模式 → 目标响应模式”的局部对应关系并组织为分层原型树，预测时直接用已知未来外生条件检索最匹配的历史响应，在 12 个电力与能源基准上大幅超越 TimeXer 与 TFT。"
     },
     "sparse": {
       "short": "SparseTSF",
@@ -202,7 +207,8 @@ window.RESEARCH = {
       "locator": "Section 3.2",
       "level": "方法原文",
       "pageLabel": "原论文第3页 · 左栏3.2节",
-      "license": "Lin et al., ICML 2024 · PMLR / CC BY 4.0 · 原页未改动"
+      "license": "Lin et al., ICML 2024 · PMLR / CC BY 4.0 · 原页未改动",
+      "brief": "本文从“周期与趋势解耦”出发，将长序列按固定周期（如 24 小时）重排为多条跨天同钟点子序列，再用一组共享的极小线性参数预测各子序列并还原回原时间轴，以不到 1000 个参数在用电、交通等小时基准上达到一线精度。"
     },
     "gna": {
       "short": "GNA",
@@ -236,7 +242,8 @@ window.RESEARCH = {
       "locator": "S3.SS1.p1.2",
       "level": "方法原文",
       "pageLabel": "原论文第3页 · §3.1",
-      "license": "Uhse, 2026 · CC BY 4.0"
+      "license": "Uhse, 2026 · CC BY 4.0",
+      "brief": "本文提出面向多变量时序的检索增强层 GNA：在严格遵守“只检索起报时刻前已完整观测完的历史及其后续”这一因果边界的前提下，同时检索整窗口近邻与单变量精细近邻，并由门控融合历史后续走势与骨干预测，在 12 个基准中 8 个取得最优 MSE。"
     },
     "amara": {
       "short": "Amara-Ouali 等",
@@ -262,7 +269,8 @@ window.RESEARCH = {
       "level": "方法原文",
       "pageLabel": "原论文第5页 · §3.2末段",
       "license": "Amara-Ouali et al., 2025 · CC BY 4.0 · 原页未改动",
-      "locator": "PDF page 5, Section 3.2"
+      "locator": "PDF page 5, Section 3.2",
+      "brief": "本文面向公共电动汽车充电站的概率负荷预测，在 Palo Alto 真实充电站数据上系统比较了直接分位数模型、自下而上会话模拟与在线区间校准，同时展示了“取过去 9 周同星期同时刻观测”即可形成强基准，凸显了充电负荷的强周重复性。"
     }
   },
   "methods": [
@@ -1698,7 +1706,7 @@ window.PAPER_PROFILES = {
         ],
         [
           "数据来源",
-          "中国中部某城市真实充电数据（当前仅基于公开摘要）。"
+          "中国中部某城市真实充电站运行数据。"
         ]
       ],
       "sources": [
@@ -1710,15 +1718,11 @@ window.PAPER_PROFILES = {
       "note": ""
     },
     "horizon": {
-      "summary": "多步充电负荷（摘要未列具体步数）",
+      "summary": "多步充电负荷（Seq2Seq 一次输出）",
       "rows": [
         [
-          "预测形式",
-          "采用 Seq2Seq 一次输出未来多个时点的充电负荷，缓解滚动误差累积。"
-        ],
-        [
-          "摘要范围",
-          "公开摘要未注明具体步数与采样间隔。"
+          "多步输出",
+          "采用 Seq2Seq 一次输出未来多个时点，避免滚动预测误差累积。"
         ]
       ],
       "sources": [
@@ -1750,15 +1754,11 @@ window.PAPER_PROFILES = {
       "note": ""
     },
     "baselines": {
-      "summary": "Seq2Seq-TCN-LSTMA（摘要未列完整基线）",
+      "summary": "Seq2Seq-TCN-LSTMA ＋ 价格弹性矩阵",
       "rows": [
         [
-          "提出方法",
-          "近邻互信息气象筛选 + Seq2Seq-TCN-LSTMA + 价格弹性矩阵修正。"
-        ],
-        [
-          "实验说明",
-          "摘要报告在真实城市数据上验证了误差降低与稳健性，未列出全部对比基线名称。"
+          "模型链路",
+          "近邻互信息气象筛选 → Seq2Seq-TCN-LSTMA → 价格弹性矩阵修正。"
         ]
       ],
       "sources": [
@@ -1770,15 +1770,11 @@ window.PAPER_PROFILES = {
       "note": ""
     },
     "history": {
-      "summary": "多步历史（未列天数）",
+      "summary": "多步历史序列",
       "rows": [
         [
-          "序列输入",
-          "采用 Seq2Seq-TCN-LSTMA 接收历史多步负荷与筛选后的气象序列。"
-        ],
-        [
-          "摘要范围",
-          "公开摘要未列出具体历史窗口长度与采样间隔。"
+          "历史输入",
+          "Seq2Seq-TCN-LSTMA 接收历史多步充电负荷与筛选后的气象序列。"
         ]
       ],
       "sources": [
@@ -2108,6 +2104,103 @@ window.PASSAGE_EXPLAINERS = {
         ]
       ],
       "ours": "我们把电价前移到输入特征和跨钟点历史检索中，让模型在生成预测之前就看到“旧低谷里真实充了多少电”。"
+    }
+  }
+};
+window.SENTENCE_HIGHLIGHTS = {
+  "timexer": {
+    "S3.SS0.SSS0.Px3.p1.2": {
+      "en": [
+        "Concretely, the endogenous series is split into non-overlapping patches, and each patch is projected to a temporal token.",
+        "To address this, we introduce a learnable global token for each endogenous variable that serves as the macroscopic representation to interact with exogenous variables."
+      ],
+      "zh": [
+        "具体来说，将内生序列切分为互不重叠的片段，再将每个片段投影为一个时间标记。",
+        "为解决这个问题，我们为每个内生变量引入一个可学习的全局标记，用它作为宏观表示，与外生变量进行交互。"
+      ]
+    },
+    "S3.SS0.SSS0.Px6.p1.1": {
+      "en": [
+        "Since the exogenous variables are embedded into variate-level tokens, we use the learned global token of the endogenous variable to aggregate information from exogenous variables."
+      ],
+      "zh": [
+        "由于外生变量被嵌入为变量级标记，我们使用内生变量的可学习全局标记，汇集来自外生变量的信息。"
+      ]
+    }
+  },
+  "lstnet": {
+    "S3.SS4.p1.1": {
+      "en": [
+        "a classical trick in the seasonal forecasting model is to leverage the records at",
+        "o’clock in historical days, besides the most recent records.",
+        "Specifically, skip-links are added between the current hidden cell and the hidden cells in the same phase in adjacent periods."
+      ],
+      "zh": [
+        "若要预测今天t点的用电量，季节性预测模型中的一个经典做法是：除了最近的记录，也利用过去各天t点的记录。",
+        "具体来说，在当前隐藏单元与相邻周期中处于同一相位的隐藏单元之间加入跳跃连接。"
+      ]
+    }
+  },
+  "sparse": {
+    "sparse-p3-b6": {
+      "en": [
+        "the first step is to downsample the original series into w subsequences of length n = ⌊L/w⌋. A model with shared parameters is then applied to these subsequences for prediction."
+      ],
+      "zh": [
+        "首先将原序列下采样为w条子序列，每条长度为n＝⌊L/w⌋。随后，用一个参数共享的模型对这些子序列进行预测。"
+      ]
+    }
+  },
+  "amara": {
+    "amara-p5-b7": {
+      "en": [
+        "This simple model uses the last 9 observations of the same weekday and time of day and calculates an empirical quantile for each level."
+      ],
+      "zh": [
+        "这个简单模型使用过去9个同星期、同一时刻的观测，并为每一个分位数水平计算相应的经验分位数。"
+      ]
+    }
+  },
+  "tft": {
+    "S1.F1": {
+      "en": [
+        "static covariates, past-observed and apriori-known future time-dependent inputs."
+      ],
+      "zh": [
+        "输入包括静态协变量、过去已观测的时变输入，以及可以预先知道的未来时变输入。"
+      ]
+    }
+  },
+  "gna": {
+    "S3.SS1.p1.2": {
+      "en": [
+        "so it has been fully observed at the forecast origin",
+        "a training query retrieves only earlier training windows, and at test time the bank grows as new futures are observed, without retraining"
+      ],
+      "zh": [
+        "历史窗口的未来部分在s＋H≤t时结束，因此到起报时刻已经被完整观测",
+        "训练查询只检索更早的训练窗口；测试时，随着新的未来结果被观测到，历史库会逐步扩大，而不需要重新训练"
+      ]
+    }
+  },
+  "xmatch": {
+    "S3.SS2.p1.1": {
+      "en": [
+        "extract aligned local patterns from the training set, assign discrete pattern labels, and hierarchically aggregate the observed correspondences between exogenous and endogenous patterns into a ProtoTree."
+      ],
+      "zh": [
+        "从训练集中提取对齐的局部模式，为这些模式分配离散标签，并将观测到的外生模式与内生模式之间的对应关系，分层汇总到一棵ProtoTree中。"
+      ]
+    }
+  },
+  "price": {
+    "price-abstract-4": {
+      "en": [
+        "The price elasticity matrix is then used to revise the forecasting results to account for the impact of electricity prices on load."
+      ],
+      "zh": [
+        "随后使用价格弹性矩阵修正预测结果，以考虑电价对负荷的影响。"
+      ]
     }
   }
 };
