@@ -322,4 +322,10 @@ body{font-size:16px;-webkit-font-smoothing:auto}
 /* Red overlay highlight for exact borrowed sentences inside the yellow borrowed-passage box */
 mark.borrowed-sentence{background:rgba(220,38,38,.16);color:#8f1515;border-bottom:2px solid #dc2626;border-radius:2px;padding:1px 3px;font-weight:500;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .borrowed-passage.clickable-passage:hover mark.borrowed-sentence{background:rgba(220,38,38,.22)}
+/* v9 refinements: prominent concrete example card in right pane. */
+.lesson-example{margin:0 0 12px;padding:12px 13px;border-radius:7px;background:#fffbf0;border:1px solid #ead8a4;border-left:4px solid #c9962b}
+.lesson-example .example-tag{display:inline-block;font-size:11.5px;font-weight:700;color:#7d5810;background:#f8ecc6;border-radius:3px;padding:1px 7px;margin-bottom:6px}
+.lesson-example h4{font-size:14.5px;line-height:1.45;font-weight:700;color:#3d2c08;margin:0 0 5px}
+.lesson-example p{font-size:14px;line-height:1.75;color:#473818;margin:0}
+.ours-pane .lesson-bridge{margin:12px 0 0}
 @media print{.sidebar,.topbar,.table-toolbar,.table-foot,footer,.method-role,.paper-extra,dialog{display:none!important}main{margin:0;padding:0}.table-panel,.task-summary{border-color:#ccc}table,.method-table{min-width:0}td,.method-table td{font-size:9px;padding:8px}.method-name{font-size:12px}.page-heading{margin-bottom:12px}.count-badge{border:0}.task-summary{margin-bottom:12px}.mini-flow{font-size:9px}.term{border:0;color:inherit}tbody tr{break-inside:avoid}}

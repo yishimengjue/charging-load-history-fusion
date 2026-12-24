@@ -418,12 +418,20 @@
     const m = methodById[state.method], v = window.METHOD_VISUALS[m.id], lesson = window.METHOD_LESSONS[state.paper || m.id];
     const sourceLinks = lesson.sources.length ? '<div class="lesson-sources">'+lesson.sources.map(([id, label]) => '<button data-fact-source="'+esc(id)+'">'+esc(label)+' ↖</button>').join('')+'</div>' : '';
     const detailed = m.primary === state.paper ? '<details class="construction-detail"><summary>展开模块结构示意图</summary><div class="visual-board">'+v.svg+'</div></details>' : '';
+    const exampleCard = lesson.exampleStory
+      ? '<section class="lesson-example" aria-label="具体场景举例">' +
+          '<span class="example-tag">一分钟举例看懂</span>' +
+          '<h4>'+esc(lesson.exampleTitle)+'</h4>' +
+          '<p>'+esc(lesson.exampleStory)+'</p>' +
+        '</section>'
+      : '';
     $('#ours-pane').innerHTML =
       '<div class="pane-label"><span>借鉴逻辑与落地</span><span class="lesson-scope">'+esc(lesson.scope)+'</span></div>' +
       '<h3>'+esc(m.name)+'</h3>' +
-      '<div class="lesson-bridge"><span>'+(state.paper ? '为什么用这篇论文' : '为什么这样设计')+'</span><p>'+esc(lesson.bridge)+'</p></div>' +
-      lessonFlow(lesson.original, 'source', m.id === 'fusion') + sourceLinks +
+      exampleCard +
       lessonFlow(lesson.ours, 'ours') +
+      lessonFlow(lesson.original, 'source', m.id === 'fusion') + sourceLinks +
+      '<div class="lesson-bridge"><span>'+(state.paper ? '为什么选这篇论文' : '为什么这样设计')+'</span><p>'+esc(lesson.bridge)+'</p></div>' +
       (state.paper === 'timexer' ? patchExplanation() : '') +
       detailed +
       '<div class="diagram-terms">'+v.terms.map(id => '<button data-term="'+id+'">'+esc(terms[id].title)+' ＋</button>').join('')+'</div>' +
