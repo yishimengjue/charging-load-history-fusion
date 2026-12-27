@@ -105,42 +105,6 @@ window.RESEARCH = {
       "pdfLabel": "§3.4 · Recurrent-skip",
       "brief": "本文面向同时具有短期波动和长期日周期的多变量时序（如用电量、交通流量）：先用卷积和循环层提取短期局部变化，再用跨周期跳跃连接直接把每天同一钟点的隐藏状态相连，并结合线性自回归项稳住数值尺度，显著提升了周期负荷预测精度。"
     },
-    "tft": {
-      "short": "TFT",
-      "year": "2021",
-      "venue": "International Journal of Forecasting",
-      "relation": "输入角色划分",
-      "title": "Temporal Fusion Transformers for interpretable multi-horizon time series forecasting",
-      "authors": "Lim, Arik, Loeff & Pfister",
-      "section": "Figure 1 / §3 · Multi-horizon Forecasting",
-      "url": "https://arxiv.org/html/1912.09363v3#S1.F1",
-      "reader": "https://arxiv.org/html/1912.09363v3#S1.F1",
-      "quote": "Illustration of multi-horizon forecasting with static covariates, past-observed and apriori-known future time-dependent inputs.",
-      "translation": "多步预测示意：输入包括静态特征、过去已观测信息，以及可提前知道的未来时变信息。",
-      "reading": "TFT区分只能事后观测的变量和可以提前知道的变量。未来日历、已经公布的未来价格，属于后者。",
-      "sourceFlow": [
-        "过去才能观测",
-        "未来预先已知",
-        "按输入角色融合"
-      ],
-      "oursTitle": "把“明天已知的条件”提前告诉模型",
-      "ours": "历史负荷只能取起报前的记录；目标日期、钟点与可提前获得的价表，用来描述未来这一小时。",
-      "oursFlow": [
-        "历史负荷",
-        "目标日历与价格",
-        "未来24步预测"
-      ],
-      "why": "TFT 发表在国际预测顶刊 IJF（IF 5.7），建立了多步预测中“过去观测 / 未来已知 / 静态属性”的标准划分，并在用电与交通任务上明显优于 DeepAR、Seq2Seq 等方法。",
-      "difference": "借鉴输入角色划分，把目标星期、钟点与已公布未来电价作为已知条件；预测骨干采用更轻量的 TimeXer。",
-      "location": "任务定义 / 过去与未来已知信息",
-      "sectionId": "method",
-      "locator": "Figure 1; S3.p1.1",
-      "level": "图注与方法",
-      "pdfUrl": "https://arxiv.org/pdf/1912.09363",
-      "pdfPage": 2,
-      "pdfLabel": "Figure 1 · 未来已知输入",
-      "brief": "本文提出面向多步时序预测的 Temporal Fusion Transformer，核心思路是将输入明确划分为静态属性、过去观测和未来已知变量三类，配合变量选择网络、局部循环编码与可解释多头注意力，在电力、交通和零售基准上显著领先。"
-    },
     "xmatch": {
       "short": "XMatch",
       "year": "2026",
@@ -413,46 +377,8 @@ window.RESEARCH = {
       ]
     },
     {
-      "id": "known",
-      "number": "04",
-      "sectionGroup": "organization",
-      "sectionTitle": "二、组织数据的方式",
-      "name": "输入角色划分与因果边界",
-      "nav": "输入角色与因果边界",
-      "role": "区分过去观测与未来已知条件，严守起报边界",
-      "group": "organization",
-      "badge": "数据组织 · 输入规范",
-      "primary": "tft",
-      "paperLabel": "Temporal Fusion Transformer",
-      "sectionLabel": "Figure 1 / §3 · 未来已知输入",
-      "takeaway": "明天的负荷未知，但日历与已公布电价可提前输入。",
-      "why": "TFT（IF 5.7）确立“过去观测 / 未来已知”划分；GNA 强调检索严守起报因果边界。",
-      "how": "输入[[known|目标日历与已公布电价]]；历史限[[origin|起报前]]已结算订单。",
-      "flow": [
-        "起报前已结算",
-        "＋ 已知日历/价表",
-        "输入边界"
-      ],
-      "detail": [
-        "历史观测只取 00:00 起报时刻前已经结束且已结算的订单记录，杜绝把跨午夜未完成订单的电量提前塞进输入。",
-        "未来已知输入包含目标小时的星期、钟点、电费、服务费、总价、谷平峰尖档位以及[[spread|日内价差]]。",
-        "这些已知条件既直接告诉模型明天的运行环境，也作为下一步电价工况检索的查询条件。"
-      ],
-      "example": "凌晨 00:00 起报预测当天 12:00：历史只用到 0 点前已结订单，但当天 12:00 已公布为低谷价可以提前输入。",
-      "refs": [
-        {
-          "id": "tft",
-          "note": "借鉴历史观测与未来已知输入的角色划分，把日历和已公布价表显式送入目标表示。"
-        },
-        {
-          "id": "gna",
-          "note": "遵循 GNA 的严格因果可用性原则：只检索起报时刻前已经完整观测到的历史记录。"
-        }
-      ]
-    },
-    {
       "id": "retrieval",
-      "number": "05",
+      "number": "04",
       "sectionGroup": "price",
       "sectionTitle": "三、价格侧参考与双路径融合",
       "name": "按电价工况检索历史",
@@ -490,7 +416,7 @@ window.RESEARCH = {
     },
     {
       "id": "tariff",
-      "number": "06",
+      "number": "05",
       "sectionGroup": "price",
       "sectionTitle": "三、价格侧参考与双路径融合",
       "name": "电价路径与负荷起点",
@@ -498,7 +424,7 @@ window.RESEARCH = {
       "role": "把同工况历史转化为去钟点的电价参考分支",
       "group": "price",
       "badge": "本文核心设计 · 锚点依据",
-      "ownContext": "承接第 05 行同工况检索结果，设独立均值起点并去钟点；数值基线＋残差思想呼应 LSTNet §3.6 与 GNA §3.4。",
+      "ownContext": "承接第 04 行同工况检索结果，设独立均值起点并去钟点；数值基线＋残差思想呼应 LSTNet §3.6 与 GNA §3.4。",
       "takeaway": "先用同工况均值给出负荷水平起点，再结合目标价格细调。",
       "why": "LSTNet §3.6 与 GNA §3.4 指出：尺度跳变时需用显式数值基线托底，神经网络只学修正；我们针对调价进一步给电价路设独立同工况均值起点并去掉钟点，防止被旧中午拉偏。",
       "task": {
@@ -537,7 +463,7 @@ window.RESEARCH = {
     },
     {
       "id": "fusion",
-      "number": "07",
+      "number": "06",
       "sectionGroup": "price",
       "sectionTitle": "三、价格侧参考与双路径融合",
       "name": "双路径固定融合",
@@ -985,165 +911,6 @@ window.PAPER_PROFILES = {
         {
           "id": "S4.SS4.p1.1",
           "label": "§4.4 · 窗口与周期设置"
-        }
-      ],
-      "note": ""
-    }
-  },
-  "tft": {
-    "type": "journal",
-    "checkedAt": "2026-12-21",
-    "metric": {
-      "value": "5.7",
-      "year": 2025,
-      "releaseYear": 2026,
-      "source": "https://www.sciencedirect.com/journal/international-journal-of-forecasting/about/insights",
-      "sourceLabel": "Elsevier · Journal Insights"
-    },
-    "target": {
-      "summary": "用电量、路况、销量、波动率",
-      "rows": [
-        [
-          "Electricity",
-          "370 个用户的逐小时用电量。"
-        ],
-        [
-          "Traffic",
-          "440 条高速公路的逐小时占有率。"
-        ],
-        [
-          "Retail",
-          "Favorita 零售商品日销量（对数尺度）。"
-        ],
-        [
-          "Volatility",
-          "31 个股指的日已实现波动率。"
-        ]
-      ],
-      "sources": [
-        {
-          "id": "S6.SS1",
-          "label": "§6.1 · 四类预测任务"
-        }
-      ],
-      "note": ""
-    },
-    "horizon": {
-      "summary": "未来1天（电力）/ 30天（零售）",
-      "rows": [
-        [
-          "电力 / 交通",
-          "过去 168 小时 → 未来 24 小时（多步分位数）。"
-        ],
-        [
-          "零售",
-          "过去 90 天 → 未来 30 天。"
-        ],
-        [
-          "波动率",
-          "过去 252 个交易日 → 未来 5 个交易日。"
-        ]
-      ],
-      "sources": [
-        {
-          "id": "S6.I1.i1.p1.1",
-          "label": "§6.1 · Electricity"
-        },
-        {
-          "id": "S6.I1.i3.p1.1",
-          "label": "§6.1 · Retail"
-        },
-        {
-          "id": "S6.I1.i4.p1.1",
-          "label": "§6.1 · Volatility"
-        }
-      ],
-      "note": ""
-    },
-    "inputs": {
-      "summary": "过去观测 ＋ 未来已知日历 ＋ 静态属性",
-      "rows": [
-        [
-          "过去已观测",
-          "历史目标值与只能在事后观测到的外生序列。"
-        ],
-        [
-          "未来预先已知",
-          "起报时就确定的未来变量，如时刻、星期、节假日、促销排期。"
-        ],
-        [
-          "静态元数据",
-          "不随时间变化的实体标识，如用户 ID、商品类目、门店位置。"
-        ]
-      ],
-      "sources": [
-        {
-          "id": "S3",
-          "label": "§3 · 三类输入"
-        },
-        {
-          "id": "S6.SS1.p1.1",
-          "label": "§6.1 · 各数据集使用的输入"
-        }
-      ],
-      "note": ""
-    },
-    "baselines": {
-      "summary": "DeepAR、MQRNN、Seq2Seq 等",
-      "rows": [
-        [
-          "直接多步模型",
-          "Seq2Seq、MQRNN。"
-        ],
-        [
-          "逐步预测模型",
-          "DeepAR、DSSM、ConvTrans。"
-        ],
-        [
-          "电力 / 交通另比较",
-          "ARIMA、ETS、TRMF。"
-        ],
-        [
-          "零售 / 波动率",
-          "主要比较 DeepAR、ConvTrans、Seq2Seq、MQRNN。"
-        ]
-      ],
-      "sources": [
-        {
-          "id": "S6.SS4",
-          "label": "§6.4 · Performance Evaluation"
-        }
-      ],
-      "note": ""
-    },
-    "history": {
-      "summary": "7天 / 90天",
-      "rows": [
-        [
-          "电力 / 交通",
-          "参考过去 168 小时（7 天），一次预测未来 24 小时。"
-        ],
-        [
-          "零售销量",
-          "参考过去 90 天，预测未来 30 天。"
-        ],
-        [
-          "市场波动率",
-          "参考过去 252 个交易日（约 1 年），预测未来 5 个交易日。"
-        ]
-      ],
-      "sources": [
-        {
-          "id": "S6.I1.i1.p1.1",
-          "label": "§6.1 · Electricity"
-        },
-        {
-          "id": "S6.I1.i3.p1.1",
-          "label": "§6.1 · Retail"
-        },
-        {
-          "id": "S6.I1.i4.p1.1",
-          "label": "§6.1 · Volatility"
         }
       ],
       "note": ""
@@ -2177,42 +1944,6 @@ window.PASSAGE_EXPLAINERS = {
         ]
       ],
       "ours": "因为近 7 天里只有 1 个上周二，我们沿同一思路往前补齐前 2–12 周同星期同小时（共 11 条），但保留每条原始负荷和价格交给网络学习。"
-    }
-  },
-  "tft": {
-    "S1.F1": {
-      "badge": "原文要点 · 三类输入角色划分",
-      "title": "多步预测前先把变量分清三堆：哪些只能事后知道，哪些提前就能知道",
-      "tldr": "不能把所有特征混为一谈——明天的真实负荷猜不到，但明天星期几、几点、电价表早就公布了，应该作为“未来已知输入”直接送进预测解码端。",
-      "jargon": [
-        [
-          "静态协变量（Static Covariates）",
-          "不随时间变的固有信息，如站点编号、装机容量。"
-        ],
-        [
-          "过去观测输入（Past-observed）",
-          "只有发生后才知道的历史数据，如过去几天的真实充电负荷。"
-        ],
-        [
-          "未来已知输入（Apriori-known Future）",
-          "起报前就确定的未来信息，如明天的日历、节假日和已公布的分时价表。"
-        ]
-      ],
-      "steps": [
-        [
-          "明确时间分界线",
-          "起报时刻左侧放历史观测，右侧只放确实提前已知的条件。"
-        ],
-        [
-          "分角色编码融合",
-          "历史端提取走势，未来端注入已知日历与外部排期。"
-        ],
-        [
-          "一次输出多步预测",
-          "结合两边信息直接输出未来 24 小时预测。"
-        ]
-      ],
-      "ours": "我们借用这套划分，将目标小时的星期、钟点、已公布电价与日内价差作为未来已知条件，同时驱动预测和电价工况检索。"
     }
   },
   "gna": {

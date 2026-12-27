@@ -16,7 +16,7 @@
 
   const groupMeta = {
     backbone: {label:'一、主要模型', desc:'近期走势与外生变量主干'},
-    organization: {label:'二、组织数据的方式', desc:'日周期、周周期与输入因果边界'},
+    organization: {label:'二、组织数据的方式', desc:'按日周期与周周期整理历史'},
     price: {label:'三、价格侧参考与融合', desc:'按电价工况找历史与双路径融合'}
   };
   const groupOrder = ['backbone', 'organization', 'price'];
