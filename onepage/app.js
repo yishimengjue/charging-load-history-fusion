@@ -15,9 +15,9 @@
   const paperButton = (m,id,label,cls='paper-link') => '<button class="'+cls+'" data-method-paper="'+m.id+':'+id+'">'+esc(label || papers[id].short)+(cls==='paper-link'?'<span>↗</span>':'')+'</button>';
 
   const groupMeta = {
-    backbone: {label:'一、主要模型', desc:'近期走势与外生变量主干'},
-    organization: {label:'二、组织数据的方式', desc:'按日周期与周周期整理历史'},
-    price: {label:'三、价格侧参考与融合', desc:'按电价工况找历史与双路径融合'}
+    backbone: {label:'一、近期走势', desc:'先做初估'},
+    organization: {label:'二、过去同时刻', desc:'按天和星期找记录'},
+    price: {label:'三、电价与融合', desc:'先找同价档，再合并两路'}
   };
   const groupOrder = ['backbone', 'organization', 'price'];
   const taskKeys = ['target', 'history', 'inputs'];
@@ -54,10 +54,10 @@
             '<p class="paper-action">'+esc(window.METHOD_LESSONS[m.primary].sourceLine)+'</p>' +
             (m.refs.length > 1 ? '<div class="paper-extra"><span>延伸</span>'+m.refs.slice(1).map(r => paperButton(m, r.id, null, 'secondary-paper')).join('')+'</div>' : '')
           : '<div class="row-head"><span class="row-no">'+m.number+'</span><button class="method-name own" data-method="'+m.id+'">'+esc(m.name)+'</button></div>' +
-            '<div class="own-paper-label">本文核心设计</div>' +
+            '<div class="own-paper-label">本研究做法</div>' +
             '<p class="own-paper-context">'+esc(m.ownContext)+'</p>' +
             '<button class="own-detail" data-method="'+m.id+'">查看结构图 ↗</button>' +
-            (m.refs.length ? '<div class="paper-extra"><span>思想依据</span>'+m.refs.map(r => paperButton(m, r.id, null, 'secondary-paper')).join('')+'</div>' : '');
+            (m.refs.length ? '<div class="paper-extra"><span>参考论文</span>'+m.refs.map(r => paperButton(m, r.id, null, 'secondary-paper')).join('')+'</div>' : '');
 
         htmlParts.push(
           '<tr id="method-'+m.id+'" data-row="'+m.id+'" data-group="'+m.group+'">' +
@@ -388,6 +388,7 @@
       $$('.borrowed-passage').forEach(e => e.classList.toggle('passage-active', e.id === state.anchor));
       if (state.evidence && readerNode(state.evidence)) readerNode(state.evidence).classList.add('fact-evidence');
       if (position && readerNode(position.id)) scrollReaderTo(position.id, position.offset);
+      else if (m.id === 'tariff' && state.paper) scrollReaderTo({lstnet:'lstnet-text-40',gna:'gna-text-34'}[state.paper], 20);
       else if (state.anchor) focusPassage(state.anchor);
       if (position) $('[data-source-view="'+state.view+'"]').focus({preventScroll:true});
       renderOurs(data);
@@ -417,9 +418,10 @@
 
   function renderOurs() {
     const m = methodById[state.method], v = window.METHOD_VISUALS[m.id], lesson = window.METHOD_LESSONS[state.paper || m.id];
+    const referenceNote = m.id === 'tariff' && m.refs.find(r => r.id === state.paper)?.note;
     const sourceLinks = lesson.sources.length ? '<div class="lesson-sources">'+lesson.sources.map(([id, label]) => '<button data-fact-source="'+esc(id)+'">'+esc(label)+' ↖</button>').join('')+'</div>' : '';
     const detailed = m.primary === state.paper ? '<details class="construction-detail"><summary>展开模块结构示意图</summary><div class="visual-board">'+v.svg+'</div></details>' : '';
-    const exampleCard = lesson.exampleStory
+    const exampleCard = !referenceNote && lesson.exampleStory
       ? '<section class="lesson-example" aria-label="具体场景举例">' +
           '<span class="example-tag">一分钟举例看懂</span>' +
           '<h4>'+esc(lesson.exampleTitle)+'</h4>' +
@@ -430,9 +432,9 @@
       '<div class="pane-label"><span>借鉴逻辑与落地</span><span class="lesson-scope">'+esc(lesson.scope)+'</span></div>' +
       '<h3>'+esc(m.name)+'</h3>' +
       exampleCard +
-      lessonFlow(lesson.ours, 'ours') +
-      lessonFlow(lesson.original, 'source', m.id === 'fusion') + sourceLinks +
-      '<div class="lesson-bridge"><span>'+(state.paper ? '为什么选这篇论文' : '为什么这样设计')+'</span><p>'+esc(lesson.bridge)+'</p></div>' +
+      (referenceNote ? '<div class="lesson-bridge"><span>与电价初估的关系</span><p>'+esc(referenceNote)+'</p></div>' :
+        lessonFlow(lesson.ours, 'ours') + lessonFlow(lesson.original, 'source', m.id === 'fusion') + sourceLinks +
+        '<div class="lesson-bridge"><span>'+(state.paper ? '为什么选这篇论文' : '为什么这样设计')+'</span><p>'+esc(lesson.bridge)+'</p></div>') +
       (state.paper === 'timexer' ? patchExplanation() : '') +
       detailed +
       '<div class="diagram-terms">'+v.terms.map(id => '<button data-term="'+id+'">'+esc(terms[id].title)+' ＋</button>').join('')+'</div>' +

@@ -7,11 +7,11 @@
   <meta name="description" content="充电负荷预测方法与论文对照：整体流程图、主要模型、数据组织与价格侧参考文献一览，支持中英文论文全文阅读与白话逻辑拆解。">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23204f78%22/><text x=%2216%22 y=%2222%22 font-size=%2218%22 text-anchor=%22middle%22 fill=%22white%22>▤</text></svg>">
   <title>充电负荷预测 · 方法与论文对照</title>
-  <link rel="stylesheet" href="styles.css?v=teacher-view-12">
-  <script src="content.js?v=teacher-view-12" defer></script>
-  <script src="diagrams.js?v=teacher-view-12" defer></script>
-  <script src="teaching.js?v=teacher-view-12" defer></script>
-  <script src="app.js?v=teacher-view-12" defer></script>
+  <link rel="stylesheet" href="styles.css?v=table-copy-1">
+  <script src="content.js?v=table-copy-1" defer></script>
+  <script src="diagrams.js?v=plain-price-1" defer></script>
+  <script src="teaching.js?v=table-copy-1" defer></script>
+  <script src="app.js?v=table-copy-1" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到方法表格</a>
@@ -22,7 +22,7 @@
   <aside class="sidebar" aria-label="方法导航">
     <div class="nav-heading">总览</div>
     <a class="nav-current" href="#overview-flow"><span aria-hidden="true">⇄</span> 整体方法流程</a>
-    <div class="nav-heading method-heading">三层对照目录</div>
+    <div class="nav-heading method-heading">方法目录</div>
     <nav id="method-nav" aria-label="定位具体方法"></nav>
     <div class="sidebar-foot"><span class="small-dot"></span> 点击论文读全文<br><span class="foot-indent">点高亮段落看白话逻辑</span></div>
   </aside>
@@ -35,82 +35,58 @@
       <span class="count-badge">6 个模块 · 8 篇参考文献</span>
     </div>
 
-    <section class="overview-flow" id="overview-flow" aria-label="整体方法流程图">
-      <div class="overview-head">
-        <div>
-          <span class="overview-kicker">整体研究链路</span>
-          <h2>双坐标历史融合预测流程：作息路径 ＋ 电价工况路径</h2>
-          <p>调价后同钟点历史容易失配，本方法每日 00:00 并行构造<strong>时钟作息路径</strong>与<strong>电价工况路径</strong>，固定融合后输出次日 <button class="term" data-term="horizon">24 小时负荷</button>。</p>
-        </div>
-      </div>
-
-      <div class="arch-flow" role="list" aria-label="预测主流程图">
-        <div class="arch-col arch-inputs" role="listitem">
-          <div class="arch-col-title">① 输入数据</div>
-          <button class="arch-card blue" data-jump="recent">
-            <strong>最近 7 天曲线（168h）</strong>
-            <span>负荷 ＋ 星期/尺度/可观测标记</span>
-            <em>01 · TimeXer</em>
-          </button>
-          <div class="arch-card blue"><strong>预测时可用的信息</strong><span>使用目标日历、已公布的价表，以及起报时已取得的历史数据。</span></div>
-        </div>
-
-        <div class="arch-arrow" aria-hidden="true">→</div>
-
-        <div class="arch-col arch-paths" role="listitem">
-          <div class="arch-col-title">② 并行双路径</div>
-          <div class="arch-branch blue-branch">
-            <div class="branch-badge">时钟作息路径</div>
-            <div class="branch-steps">
-              <button class="arch-step" data-jump="recent"><strong>TimeXer 分片</strong><span>12h × 14 片走势</span></button>
-              <span class="step-plus" aria-hidden="true">＋</span>
-              <button class="arch-step" data-jump="daily"><strong>前 7 天同小时</strong><span>日周期 · LSTNet</span></button>
-              <span class="step-plus" aria-hidden="true">＋</span>
-              <button class="arch-step" data-jump="weekly"><strong>前 2–12 周同星期</strong><span>周周期 · Amara</span></button>
+    <section class="forecast-flow" id="overview-flow" aria-labelledby="forecast-flow-title">
+      <header class="forecast-heading">
+        <h2 id="forecast-flow-title">先找过去同时刻，再找同价档</h2>
+        <a class="forecast-viewer" href="flowchart/charging-forecast.html">查看大图与节点说明 <span aria-hidden="true">↗</span></a>
+      </header>
+      <figure class="forecast-figure">
+        <img class="forecast-diagram" src="flowchart/charging-forecast.svg" width="800" height="500"
+          alt="公开数据：用过去同时刻的 18 条负荷记录修正 TimeXer 初估。企业数据：沿用方法并加入电价。中午由高价变低谷后，过去的中午虽然是同一时刻，价档却不同，因此在时钟初估之外增加电价初估：优先找同价档、入档位置接近的记录，最多 7 条取均值。两路初估等权，再用两路信息修正，得到未来 24 小时的逐小时预测。">
+        <div class="forecast-narrow">
+          <section class="forecast-stage" aria-labelledby="forecast-public-title">
+            <h3 id="forecast-public-title"><span aria-hidden="true">01</span> 公开数据 · 先找过去同时刻</h3>
+            <p><button type="button" data-jump="recent">近 7 天 → TimeXer 初估</button><br>
+              ＋ <button type="button" data-jump="weekly">用过去同时刻的 18 条记录修正</button></p>
+            <p class="forecast-result">形成按时刻修正的方法</p>
+          </section>
+          <div class="forecast-handoff">沿用方法</div>
+          <section class="forecast-stage" aria-labelledby="forecast-price-title">
+            <h3 id="forecast-price-title"><span aria-hidden="true">02</span> 企业数据 · 先把电价当输入</h3>
+            <p class="forecast-example">中午：高价 → 低谷</p>
+            <p><strong>原方法＋电价</strong><br><small>目标价、日内价差、历史价</small></p>
+          </section>
+          <div class="forecast-handoff">仍找过去同时刻</div>
+          <section class="forecast-stage" aria-labelledby="forecast-dual-title">
+            <h3 id="forecast-dual-title"><span aria-hidden="true">03</span> 再按电价找历史</h3>
+            <p class="forecast-example">都是中午，价档变了</p>
+            <svg class="forecast-split" viewBox="0 0 200 15" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0 V6 M50 15 V6 H150 V15" vector-effect="non-scaling-stroke"/></svg>
+            <div class="forecast-pair">
+              <div><button type="button" data-jump="recent">时钟侧初估</button><small>TimeXer＋目标日历、电价</small></div>
+              <div><button type="button" data-jump="retrieval">电价侧初估</button><small>同价档优先，入档位置接近</small><small><button type="button" data-jump="tariff">最多 7 条取均值</button></small></div>
             </div>
-          </div>
-
-          <div class="arch-branch green-branch">
-            <div class="branch-badge">电价工况路径</div>
-            <div class="branch-steps">
-              <button class="arch-step" data-jump="retrieval"><strong>按价档＋入段位置检索</strong><span>跨钟点最多 7 条 · XMatch</span></button>
-              <span class="step-arrow" aria-hidden="true">→</span>
-              <button class="arch-step" data-jump="tariff"><strong>同工况均值作起点</strong><span>去钟点目标表示</span></button>
-            </div>
-          </div>
+            <svg class="forecast-split forecast-join" viewBox="0 0 200 15" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0 V6 M50 15 V6 H150 V15" vector-effect="non-scaling-stroke"/></svg>
+            <button type="button" class="forecast-mix" data-jump="fusion">两路初估各取一半，再修正</button>
+            <p class="forecast-result">未来 24 小时 · 每小时一个预测</p>
+          </section>
         </div>
-
-        <div class="arch-arrow" aria-hidden="true">→</div>
-
-        <div class="arch-col arch-output" role="listitem">
-          <div class="arch-col-title">③ 融合输出</div>
-          <button class="arch-card green" data-jump="fusion">
-            <strong>固定 0.5 / 0.5 融合</strong>
-            <span>基础项与内部表示各取一半</span>
-            <em>06 · CoReG / Dual_NoGate</em>
-          </button>
-          <div class="arch-down" aria-hidden="true">↓</div>
-          <div class="arch-result">
-            <strong>＋ 学习残差修正</strong>
-            <span>未来 24 小时充电负荷</span>
-          </div>
-        </div>
-      </div>
+        <figcaption>跨数据集沿用的是方法，不传递公开数据的预测值。</figcaption>
+      </figure>
     </section>
 
-    <section class="table-panel" aria-label="方法与论文对照表">
+    <section class="table-panel" id="methods" aria-label="方法与论文对照表">
       <div class="table-toolbar">
         <div class="filters" aria-label="按研究层次筛选">
-          <button data-filter="all" aria-pressed="true">全部层次 <span>6</span></button>
-          <button data-filter="backbone" aria-pressed="false">一、主要模型 <span>1</span></button>
-          <button data-filter="organization" aria-pressed="false">二、组织数据的方式 <span>2</span></button>
-          <button data-filter="price" aria-pressed="false">三、价格侧参考与融合 <span>3</span></button>
+          <button data-filter="all" aria-pressed="true">全部 <span>6</span></button>
+          <button data-filter="backbone" aria-pressed="false">一、近期走势 <span>1</span></button>
+          <button data-filter="organization" aria-pressed="false">二、过去同时刻 <span>2</span></button>
+          <button data-filter="price" aria-pressed="false">三、电价与融合 <span>3</span></button>
         </div>
-        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索模块或论文" aria-label="搜索模块或论文"><button id="clear-search" aria-label="清空搜索" hidden>×</button></label>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索方法或论文" aria-label="搜索方法或论文"><button id="clear-search" aria-label="清空搜索" hidden>×</button></label>
       </div>
       <div class="table-scroll" tabindex="0" aria-label="方法对照表，小屏可横向滚动">
         <table class="method-table">
-          <caption class="sr-only">按主要模型、数据组织方式、价格侧参考与融合三层，逐行对照论文做法、预测对象、参考历史长度、输入字段、借鉴原因与如何借鉴。</caption>
+          <caption class="sr-only">按近期走势、过去同时刻、电价与融合三组，对照论文设定与本研究的做法。</caption>
           <colgroup>
             <col class="col-paper">
             <col class="col-target">
@@ -121,21 +97,21 @@
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">论文做法</th>
+              <th scope="col">方法与论文</th>
               <th scope="col">预测对象</th>
-              <th scope="col">参考历史长度</th>
-              <th scope="col">输入字段</th>
-              <th scope="col">借鉴原因</th>
-              <th scope="col">如何借鉴</th>
+              <th scope="col">参考历史</th>
+              <th scope="col">用了什么数据</th>
+              <th scope="col">为什么做</th>
+              <th scope="col">我们怎么做</th>
             </tr>
           </thead>
           <tbody id="method-rows"></tbody>
         </table>
         <div id="empty-state" hidden><strong>没有匹配的内容</strong><p>换一个关键词，或清空筛选。</p><button id="reset-filters">显示全部模块</button></div>
       </div>
-      <div class="table-foot"><span id="result-count" aria-live="polite">显示 6 / 6 个模块</span><span>点击论文名阅读中英文全文 · 在文中点高亮段落或配图可弹出白话逻辑</span></div>
+      <div class="table-foot"><span id="result-count" aria-live="polite">显示 6 / 6 个模块</span><span>点论文名读中英文全文 · 点高亮看解释</span></div>
     </section>
-    <footer>TimeXer 近期走势 ＋ 同小时/同星期作息历史 ＋ 电价工况检索 → 未来 24 小时充电负荷</footer>
+    <footer>回测用订单估算负荷和重建价表；不是电表实测，也未核验价表公告时间。</footer>
   </main>
 
   <dialog id="paper-dialog" aria-labelledby="paper-dialog-title">
