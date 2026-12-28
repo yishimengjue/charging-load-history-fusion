@@ -348,7 +348,7 @@
     if (!p) { renderDesign(m); return; }
     let data = readerCache.get(state.paper);
     if (!data) {
-      const readerVersion = state.paper === 'gna' ? '?v=figures-1' : '';
+      const readerVersion = state.paper === 'gna' ? '?v=figures-2' : '';
       data = fetch('papers/' + state.paper + '.json' + readerVersion).then(r => { if (!r.ok) throw new Error('reader unavailable'); return r.json(); });
       readerCache.set(state.paper, data);
     }
@@ -358,6 +358,8 @@
       if (revision !== sourceRevision) return;
       const zh = state.view === 'zh', isAbstract = data.scope === 'abstract', profile = window.PAPER_PROFILES[state.paper];
       const targets = data.targets;
+      const refAnchor = window.METHOD_LESSONS[m.id]?.references?.[state.paper]?.anchor;
+      if (!state.anchor && refAnchor && targets.some(t => t.id === refAnchor)) state.anchor = refAnchor;
       if (!targets.some(t => t.id === state.anchor)) state.anchor = targets[0]?.id || null;
       const options = data.toc.map(t => '<option value="'+esc(t.id)+'">'+esc((t.level === 3 ? '　' : '') + (zh ? t.zh : t.en))+'</option>').join('');
 
@@ -388,7 +390,8 @@
       $$('.borrowed-passage').forEach(e => e.classList.toggle('passage-active', e.id === state.anchor));
       if (state.evidence && readerNode(state.evidence)) readerNode(state.evidence).classList.add('fact-evidence');
       if (position && readerNode(position.id)) scrollReaderTo(position.id, position.offset);
-      else if (window.METHOD_LESSONS[m.id]?.references?.[state.paper]) scrollReaderTo(window.METHOD_LESSONS[m.id].references[state.paper].anchor, 20);
+      else if (refAnchor && targets.some(t => t.id === refAnchor)) focusPassage(refAnchor);
+      else if (refAnchor) scrollReaderTo(refAnchor, 20);
       else if (state.anchor) focusPassage(state.anchor);
       if (position) $('[data-source-view="'+state.view+'"]').focus({preventScroll:true});
       renderOurs(data);

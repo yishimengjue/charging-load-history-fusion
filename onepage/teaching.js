@@ -226,9 +226,9 @@ window.METHOD_LESSONS = {
     },
     references: {
       gna: {
-        anchor: 'gna-text-34', section: '定位 GNA §3.4',
+        anchor: 'S3.SS4.p1.1', section: '定位 GNA §3.4',
         original: 'GNA 给历史候选值和“沿用最后观测值”的预测分配**权重**，再加入模型预测与修正。',
-        borrow: '借的是**让历史负荷直接参与预测**，不照搬 GNA 学出的权重。'
+        borrow: '借的是**让历史负荷直接参与预测**，不照搬 GNA 学出的权重；取平均是本研究的简化做法。'
       },
       lstnet: {
         anchor: 'lstnet-text-40', section: '定位 LSTNet §3.6',
