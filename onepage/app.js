@@ -10,8 +10,9 @@
   let sourceRevision = 0;
 
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const rich = value => esc(value).replace(/\[\[([a-z]+)\|([^\]]+)\]\]/g, (_,id,label) => '<button class="term" data-term="'+id+'">'+label+'</button>');
-  const flow = (items, green=false) => '<div class="mini-flow'+(green?' green':'')+'">'+items.map((s,i)=>(i?'<i aria-hidden="true">→</i>':'')+'<span>'+rich(s)+'</span>').join('')+'</div>';
+  const rich = value => esc(value)
+    .replace(/\*\*([^*\n]+)\*\*/g, '<strong class="reading-key">$1</strong>')
+    .replace(/\[\[([a-z]+)\|([^\]]+)\]\]/g, (_,id,label) => '<button class="term" data-term="'+id+'">'+label+'</button>');
   const paperButton = (m,id,label,cls='paper-link') => '<button class="'+cls+'" data-method-paper="'+m.id+':'+id+'">'+esc(label || papers[id].short)+(cls==='paper-link'?'<span>↗</span>':'')+'</button>';
 
   const groupMeta = {
@@ -27,7 +28,7 @@
     m.name, m.role, m.why, m.how, m.badge, m.example, m.sectionTitle || '',
     ...taskKeys.map(k => m.primary ? window.PAPER_PROFILES[m.primary][k].summary : m.task[k]),
     ...m.refs.map(r => papers[r.id].title + ' ' + papers[r.id].short + ' ' + papers[r.id].venue)
-  ].join(' ').toLocaleLowerCase();
+  ].join(' ').replace(/\*\*/g, '').toLocaleLowerCase();
 
   function taskCells(m) {
     return taskKeys.map(key => '<td class="task-cell">' + (
@@ -51,11 +52,9 @@
         const primaryCell = p
           ? '<div class="row-head"><span class="row-no">'+m.number+'</span><button class="method-name" data-method="'+m.id+'">'+esc(m.name)+'</button></div>' +
             '<div class="paper-ref-line">' + paperButton(m, m.primary, m.paperLabel) + '<span class="paper-venue">'+esc(p.venue)+' · '+p.year+'</span></div>' +
-            '<p class="paper-action">'+esc(window.METHOD_LESSONS[m.primary].sourceLine)+'</p>' +
             (m.refs.length > 1 ? '<div class="paper-extra"><span>延伸</span>'+m.refs.slice(1).map(r => paperButton(m, r.id, null, 'secondary-paper')).join('')+'</div>' : '')
           : '<div class="row-head"><span class="row-no">'+m.number+'</span><button class="method-name own" data-method="'+m.id+'">'+esc(m.name)+'</button></div>' +
             '<div class="own-paper-label">本研究做法</div>' +
-            '<p class="own-paper-context">'+esc(m.ownContext)+'</p>' +
             '<button class="own-detail" data-design-method="'+m.id+'" aria-haspopup="dialog">查看结构图 ↗</button>' +
             (m.refs.length ? '<div class="paper-extra"><span>参考论文</span>'+m.refs.map(r => paperButton(m, r.id, null, 'secondary-paper')).join('')+'</div>' : '');
 
@@ -64,7 +63,7 @@
             '<td class="col-paper-cell">'+primaryCell+'</td>' +
             taskCells(m) +
             '<td><div class="cell-copy">'+rich(m.why)+'</div></td>' +
-            '<td><div class="cell-copy cell-how">'+rich(m.how)+'</div>'+flow(m.flow, m.group === 'price')+'</td>' +
+            '<td><div class="cell-copy cell-how">'+rich(m.how)+'</div></td>' +
           '</tr>'
         );
       }
@@ -389,7 +388,7 @@
       $$('.borrowed-passage').forEach(e => e.classList.toggle('passage-active', e.id === state.anchor));
       if (state.evidence && readerNode(state.evidence)) readerNode(state.evidence).classList.add('fact-evidence');
       if (position && readerNode(position.id)) scrollReaderTo(position.id, position.offset);
-      else if (m.id === 'tariff' && state.paper) scrollReaderTo({lstnet:'lstnet-text-40',gna:'gna-text-34'}[state.paper], 20);
+      else if (window.METHOD_LESSONS[m.id]?.references?.[state.paper]) scrollReaderTo(window.METHOD_LESSONS[m.id].references[state.paper].anchor, 20);
       else if (state.anchor) focusPassage(state.anchor);
       if (position) $('[data-source-view="'+state.view+'"]').focus({preventScroll:true});
       renderOurs(data);
@@ -418,27 +417,28 @@
   }
 
   function renderOurs() {
-    const m = methodById[state.method], v = window.METHOD_VISUALS[m.id], lesson = window.METHOD_LESSONS[state.paper || m.id];
-    const referenceNote = m.id === 'tariff' && m.refs.find(r => r.id === state.paper)?.note;
-    const sourceLinks = lesson.sources.length ? '<div class="lesson-sources">'+lesson.sources.map(([id, label]) => '<button data-fact-source="'+esc(id)+'">'+esc(label)+' ↖</button>').join('')+'</div>' : '';
-    const detailed = m.primary === state.paper ? '<details class="construction-detail"><summary>展开模块结构示意图</summary><div class="visual-board">'+v.svg+'</div></details>' : '';
-    const exampleCard = !referenceNote && lesson.exampleStory
-      ? '<section class="lesson-example" aria-label="具体场景举例">' +
-          '<span class="example-tag">一分钟举例看懂</span>' +
-          '<h4>'+esc(lesson.exampleTitle)+'</h4>' +
-          '<p>'+esc(lesson.exampleStory)+'</p>' +
-        '</section>'
-      : '';
-    $('#ours-pane').innerHTML =
-      '<div class="pane-label"><span>借鉴逻辑与落地</span><span class="lesson-scope">'+esc(lesson.scope)+'</span></div>' +
-      '<h3>'+esc(m.name)+'</h3>' +
-      exampleCard +
-      (referenceNote ? '<div class="lesson-bridge"><span>与电价初估的关系</span><p>'+esc(referenceNote)+'</p></div>' :
-        lessonFlow(lesson.ours, 'ours') + lessonFlow(lesson.original, 'source', m.id === 'fusion') + sourceLinks +
-        '<div class="lesson-bridge"><span>'+(state.paper ? '为什么选这篇论文' : '为什么这样设计')+'</span><p>'+esc(lesson.bridge)+'</p></div>') +
-      (state.paper === 'timexer' ? patchExplanation() : '') +
-      detailed +
-      '<div class="diagram-terms">'+v.terms.map(id => '<button data-term="'+id+'">'+esc(terms[id].title)+' ＋</button>').join('')+'</div>' +
+    const m = methodById[state.method], v = window.METHOD_VISUALS[m.id];
+    const design = window.METHOD_LESSONS[m.id];
+    const lesson = window.METHOD_LESSONS[state.paper] || design;
+    const reference = design?.references?.[state.paper];
+    const links = reference ? [[reference.anchor, reference.section]] : lesson.sources;
+    const sourceLinks = links.length ? '<div class="lesson-sources">'+links.map(([id, label]) => '<button data-fact-source="'+esc(id)+'">'+esc(label)+' ↖</button>').join('')+'</div>' : '';
+    const original = reference
+      ? '<section class="lesson-flow source"><h4>原论文怎么做</h4><p>'+rich(reference.original)+'</p>'+sourceLinks+'</section>'
+      : (state.paper ? lessonFlow(lesson.original, 'source', m.id === 'fusion') + sourceLinks : '');
+    const ourMethod = design?.references ? design.ours : lesson.ours;
+    const bridgeLabel = reference ? '我们借了什么' : (state.paper ? '为什么选这篇论文' : '为什么这样设计');
+    const example = lesson.exampleStory && !design?.references
+      ? '<section class="lesson-example"><h4>'+esc(lesson.exampleTitle)+'</h4><p>'+esc(lesson.exampleStory)+'</p></section>' : '';
+    const patch = state.paper === 'timexer' ? patchExplanation() : '';
+    const chart = state.paper && (!m.primary || m.primary === state.paper)
+      ? '<div class="visual-board">'+v.svg+'</div>' : '';
+    const termsList = '<div class="diagram-terms">'+v.terms.map(id => '<button data-term="'+id+'">'+esc(terms[id].title)+' ＋</button>').join('')+'</div>';
+    const supplementLabel = ['术语', example && '示例', patch && '分片图解', chart && '结构图'].filter(Boolean).join('、');
+    $('#ours-pane').innerHTML = original +
+      '<div class="lesson-bridge"><span>'+bridgeLabel+'</span><p>'+rich(reference?.borrow || lesson.bridge)+'</p></div>' +
+      lessonFlow(ourMethod, 'ours') +
+      '<details class="reader-supplement"><summary>'+supplementLabel+'</summary>'+example+patch+chart+termsList+'</details>' +
       '<button class="back-to-row" data-back-row="'+m.id+'">回到方法对照表 ↗</button>';
   }
 

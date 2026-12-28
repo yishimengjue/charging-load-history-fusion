@@ -321,3 +321,21 @@ mark.borrowed-sentence{background:rgba(220,38,38,.16);color:#8f1515;border-botto
 .lesson-example p{font-size:14px;line-height:1.75;color:#473818;margin:0}
 .ours-pane .lesson-bridge{margin:12px 0 0}
 @media print{.sidebar,.topbar,.table-toolbar,.table-foot,footer,.method-role,.paper-extra,dialog{display:none!important}main{margin:0;padding:0}.table-panel,.task-summary{border-color:#ccc}table,.method-table{min-width:0}td,.method-table td{font-size:9px;padding:8px}.method-name{font-size:12px}.page-heading{margin-bottom:12px}.count-badge{border:0}.task-summary{margin-bottom:12px}.mini-flow{font-size:9px}.term{border:0;color:inherit}tbody tr{break-inside:avoid}}
+
+/* A small number of bold cues; color reinforces the labels instead of replacing them. */
+.reading-key{font-weight:700;color:inherit}
+.method-table .cell-copy .reading-key{color:#204f78}
+.method-table .cell-how .reading-key{color:#225940}
+.method-table .reading-key .term{font-weight:inherit;color:inherit}
+#ours-pane .lesson-flow.source{background:#eff6fc;border-color:#c9dbea}
+#ours-pane .lesson-flow.source h4,#ours-pane .lesson-flow.source .reading-key{color:#204f78}
+#ours-pane .lesson-flow.ours{background:#edf7f1;border-color:#c6ded0}
+#ours-pane .lesson-flow.ours h4,#ours-pane .lesson-flow.ours .reading-key{color:#225940}
+#ours-pane .lesson-flow>p{margin:0;font-size:14px;line-height:1.65;color:#263e53}
+#ours-pane .lesson-flow .reading-key{display:inline;font-size:inherit;line-height:inherit;font-weight:700}
+#ours-pane .lesson-bridge{background:#fff;border-color:#d7e3ec;margin:10px 0 0}
+#ours-pane .lesson-bridge>span{display:block;color:#3a5269;font-size:13px;font-weight:700}
+#ours-pane .lesson-bridge p{color:#2d4357}
+.reader-supplement{margin-top:14px;border-top:1px solid #d7e3ec;padding-top:9px}
+.reader-supplement summary{width:fit-content;padding:4px 0;color:#204f78;font-size:14px;cursor:pointer}
+.reader-supplement .lesson-example{margin-top:8px}
