@@ -38,10 +38,10 @@
     <section class="forecast-flow" id="overview-flow" aria-labelledby="forecast-flow-title">
       <header class="forecast-heading">
         <h2 id="forecast-flow-title">先找过去同时刻，再找同价档</h2>
-        <a class="forecast-viewer" href="flowchart/charging-forecast.html">查看大图与节点说明 <span aria-hidden="true">↗</span></a>
+        <a class="forecast-viewer" href="flowchart/charging-forecast.html?v=fusion-title-1">查看大图与节点说明 <span aria-hidden="true">↗</span></a>
       </header>
       <figure class="forecast-figure">
-        <img class="forecast-diagram" src="flowchart/charging-forecast.svg" width="800" height="500"
+        <img class="forecast-diagram" src="flowchart/charging-forecast.svg?v=fusion-title-1" width="800" height="500"
           alt="公开数据：用过去同时刻的 18 条负荷记录修正 TimeXer 初估。企业数据：沿用方法并加入电价。中午由高价变低谷后，过去的中午虽然是同一时刻，价档却不同，因此在时钟初估之外增加电价初估：优先找同价档、入档位置接近的记录，最多 7 条取均值。两路初估等权，再用两路信息修正，得到未来 24 小时的逐小时预测。">
         <div class="forecast-narrow">
           <section class="forecast-stage" aria-labelledby="forecast-public-title">
@@ -58,7 +58,7 @@
           </section>
           <div class="forecast-handoff">仍找过去同时刻</div>
           <section class="forecast-stage" aria-labelledby="forecast-dual-title">
-            <h3 id="forecast-dual-title"><span aria-hidden="true">03</span> 再按电价找历史</h3>
+            <h3 id="forecast-dual-title"><span aria-hidden="true">03</span> 融合电价初估和历史预测（为应对调价时期的突发事件）</h3>
             <p class="forecast-example">都是中午，价档变了</p>
             <svg class="forecast-split" viewBox="0 0 200 15" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0 V6 M50 15 V6 H150 V15" vector-effect="non-scaling-stroke"/></svg>
             <div class="forecast-pair">
