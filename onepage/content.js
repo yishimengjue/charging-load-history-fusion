@@ -421,6 +421,7 @@ window.RESEARCH = {
       "role": "为每个预测小时算一个电价参考值",
       "group": "price",
       "badge": "本文核心设计 · 锚点依据",
+      "readerDefault": "gna",
       "ownContext": "把同价档的历史负荷变成一个参考值。",
       "takeaway": "起点是参考数字，不是第一个小时。",
       "why": "给价格这一路一个可用的负荷参考。",

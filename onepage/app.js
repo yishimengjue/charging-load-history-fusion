@@ -56,7 +56,7 @@
           : '<div class="row-head"><span class="row-no">'+m.number+'</span><button class="method-name own" data-method="'+m.id+'">'+esc(m.name)+'</button></div>' +
             '<div class="own-paper-label">本研究做法</div>' +
             '<p class="own-paper-context">'+esc(m.ownContext)+'</p>' +
-            '<button class="own-detail" data-method="'+m.id+'">查看结构图 ↗</button>' +
+            '<button class="own-detail" data-design-method="'+m.id+'" aria-haspopup="dialog">查看结构图 ↗</button>' +
             (m.refs.length ? '<div class="paper-extra"><span>参考论文</span>'+m.refs.map(r => paperButton(m, r.id, null, 'secondary-paper')).join('')+'</div>' : '');
 
         htmlParts.push(
@@ -460,7 +460,8 @@
 
   function openMethod(id, paper) {
     const m = methodById[id]; if (!m) return;
-    state.method = id; state.paper = paper || m.primary || null; state.view = 'en'; state.anchor = null; state.evidence = null;
+    state.method = id; state.paper = paper === undefined ? (m.primary || m.readerDefault || null) : paper;
+    state.view = 'en'; state.anchor = null; state.evidence = null;
     const ready = renderReader(); openDialog('paper-dialog'); return ready;
   }
 
@@ -503,6 +504,7 @@
       if ('filter' in d) { state.filter = d.filter; renderTable(); }
       if ('methodPaper' in d) { const [m, p] = d.methodPaper.split(':'); openMethod(m, p); }
       if ('method' in d) openMethod(d.method);
+      if ('designMethod' in d) openMethod(d.designMethod, null);
       if ('tableFact' in d) {
         const [m, key] = d.tableFact.split(':');
         openMethod(m).then(() => { if (state.method === m && $('#paper-dialog').open) openPaperFact(key); });
