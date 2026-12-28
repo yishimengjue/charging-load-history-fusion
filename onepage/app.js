@@ -349,7 +349,8 @@
     if (!p) { renderDesign(m); return; }
     let data = readerCache.get(state.paper);
     if (!data) {
-      data = fetch('papers/' + state.paper + '.json').then(r => { if (!r.ok) throw new Error('reader unavailable'); return r.json(); });
+      const readerVersion = state.paper === 'gna' ? '?v=figures-1' : '';
+      data = fetch('papers/' + state.paper + '.json' + readerVersion).then(r => { if (!r.ok) throw new Error('reader unavailable'); return r.json(); });
       readerCache.set(state.paper, data);
     }
     $('#source-pane').innerHTML = '<div class="reader-loading">正在打开论文…</div>';
